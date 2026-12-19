@@ -1,0 +1,2068 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Загружаемые веб-шрифты: работают независимо от того, установлены ли они в Windows. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Comfortaa:wght@400;700&family=Comic+Neue:wght@400;700&family=Lora:wght@400;700&family=Nunito+Sans:wght@400;700&family=Open+Sans:wght@400;700&family=Pacifico&family=Playfair+Display:wght@400;700&family=Press+Start+2P&family=Roboto+Mono:wght@400;700&family=Rubik:wght@400;700&family=Russo+One&display=swap" rel="stylesheet">
+<title>Dencord</title>
+<style>
+:root{
+  --rail:#1e1f22; --sidebar:#2b2d31; --chat:#313338; --input:#383a40;
+  --text:#dbdee1; --muted:#949ba4; --blurple:#5865f2; --green:#23a559;
+  --danger:#da373c; --nitro:#ff73fa; --border:#1f2023;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;background:#1e1f22;color:var(--text);overflow:hidden}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input{font-family:inherit}
+.hidden{display:none!important}
+::-webkit-scrollbar{width:8px}
+::-webkit-scrollbar-thumb{background:#1a1b1e;border-radius:4px}
+::-webkit-scrollbar-track{background:transparent}
+svg{display:block}
+
+/* ---------- AUTH ---------- */
+.auth-screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
+.auth-bg{position:absolute;inset:0;background:
+  radial-gradient(circle at 15% 20%,#5865f2 0,transparent 45%),
+  radial-gradient(circle at 85% 75%,#ff73fa 0,transparent 40%),
+  radial-gradient(circle at 50% 110%,#3ba55d 0,transparent 45%),#1e1f22;
+  filter:blur(30px);opacity:.55}
+
+.vampus-layer{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+.vampus{position:absolute;animation:float 9s ease-in-out infinite;will-change:transform}
+.vampus svg{width:100%;height:auto;display:block;filter:drop-shadow(0 8px 24px rgba(0,0,0,.5))}
+.vampus .eyes{animation:blink 5s infinite;transform-origin:100px 110px}
+.vampus .pupil{animation:look 7s ease-in-out infinite;transform-origin:70px 110px}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-22px) rotate(3deg)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+@keyframes look{0%,20%{transform:translateX(0)}30%,50%{transform:translateX(6px)}60%,80%{transform:translateX(-6px)}90%,100%{transform:translateX(0)}}
+
+.auth-card{position:relative;width:100%;max-width:420px;background:#313338;border-radius:12px;padding:32px;
+  box-shadow:0 12px 50px rgba(0,0,0,.65);animation:pop .35s ease;z-index:2}
+@keyframes pop{from{transform:scale(.95);opacity:0}to{transform:scale(1);opacity:1}}
+.auth-logo{text-align:center;margin-bottom:24px}
+.logo-mark{width:64px;height:64px;border-radius:18px;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;
+  font-size:32px;font-weight:800;color:#fff;background:linear-gradient(135deg,#5865f2,#ff73fa);box-shadow:0 8px 24px rgba(88,101,242,.5)}
+.auth-logo h1{font-size:26px;font-weight:800;letter-spacing:-.5px}
+.auth-sub{color:var(--muted);font-size:14px;margin-top:6px}
+.auth-tabs{display:flex;background:#2b2d31;border-radius:8px;padding:4px;margin-bottom:20px}
+.auth-tab{flex:1;padding:10px;border-radius:6px;font-weight:600;font-size:14px;color:var(--muted);transition:.15s}
+.auth-tab.active{background:#404249;color:#fff}
+.auth-form{display:flex;flex-direction:column;gap:14px}
+.auth-form label{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.auth-form input{background:#1e1f22;border:1px solid #1e1f22;border-radius:6px;padding:11px 12px;color:var(--text);font-size:15px;transition:.15s}
+.auth-form input:focus{outline:none;border-color:var(--blurple)}
+.auth-error{color:#f23f43;font-size:13px;min-height:18px;font-weight:500}
+.btn-primary{background:var(--blurple);color:#fff;padding:12px;border-radius:6px;font-weight:600;font-size:15px;transition:.15s}
+.btn-primary:hover{background:#4752c4}
+.btn-primary:active{transform:scale(.99)}
+.gmail-btn{background:#fff;color:#333;padding:11px;border-radius:6px;font-weight:600;font-size:14px;
+  display:flex;align-items:center;justify-content:center;gap:8px;transition:.15s;margin-top:8px}
+.gmail-btn:hover{background:#f0f0f0}
+.gmail-btn svg{width:18px;height:18px}
+.auth-hint{margin-top:18px;text-align:center;font-size:12px;color:var(--muted)}
+.auth-hint b{color:#c9cdd1}
+.auth-reset{margin-top:10px;text-align:center;font-size:11px;color:#6d7178;cursor:pointer;text-decoration:underline}
+.auth-reset:hover{color:#dbdee1}
+
+/* ---------- APP ---------- */
+.app-screen{display:flex;height:100vh;position:relative}
+.app-screen::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(circle at 80% 90%,rgba(255,115,250,.06),transparent 45%),
+             radial-gradient(circle at 10% 10%,rgba(88,101,242,.06),transparent 45%)}
+.app-screen > *{position:relative;z-index:1}
+
+.rail{width:72px;background:var(--rail);display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 0;overflow-y:auto}
+.rail-btn{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:18px;font-weight:700;background:#313338;color:#dbdee1;transition:.15s;position:relative;flex:0 0 auto}
+.rail-btn:hover{border-radius:16px;background:var(--blurple);color:#fff}
+.rail-btn.active{border-radius:16px;background:var(--blurple);color:#fff}
+.rail-btn.active::before{content:'';position:absolute;left:-12px;width:4px;height:40px;background:#fff;border-radius:0 4px 4px 0}
+.rail-btn.home{background:var(--blurple);color:#fff;font-size:20px}
+.rail-btn.add{background:#313338;color:var(--green)}
+.rail-btn.add:hover{background:var(--green);color:#fff}
+.rail-sep{width:32px;height:2px;background:#35373c;border-radius:1px;flex:0 0 auto}
+.rail-btn .lvl-tag{position:absolute;bottom:-2px;right:-2px;background:var(--nitro);color:#fff;
+  font-size:8px;font-weight:800;padding:1px 4px;border-radius:6px;border:2px solid var(--rail)}
+
+.sidebar{width:240px;background:var(--sidebar);display:flex;flex-direction:column;flex:0 0 auto}
+.sidebar-scroll{flex:1;overflow-y:auto;padding:0 8px 8px}
+.server-header{padding:14px 12px;font-weight:700;font-size:15px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;box-shadow:0 1px 0 rgba(0,0,0,.2);gap:6px}
+.server-header .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.boost-badge{display:inline-flex;align-items:center;gap:3px;padding:2px 6px;border-radius:10px;
+  background:rgba(255,115,250,.15);color:var(--nitro);font-size:10px;font-weight:800;cursor:pointer;flex:0 0 auto}
+.boost-badge.lvl-1{background:rgba(255,115,250,.28)}
+.boost-badge.lvl-2{background:rgba(255,115,250,.45)}
+.boost-badge.lvl-3{background:linear-gradient(135deg,#ff73fa,#5865f2);color:#fff;box-shadow:0 0 8px rgba(255,115,250,.5)}
+.boost-badge.lvl-0{opacity:.5}
+
+.chan-cat{font-size:11px;font-weight:700;text-transform:uppercase;color:var(--muted);letter-spacing:.5px;padding:14px 8px 4px}
+.chan{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:5px;font-size:15px;color:var(--muted);
+  cursor:pointer;transition:.1s;margin-bottom:2px}
+.chan:hover{background:#35373c;color:#dbdee1}
+.chan.active{background:#404249;color:#fff}
+.chan .ico{width:18px;display:flex;align-items:center;justify-content:center;opacity:.85}
+.chan.voice{color:#a9b0b8}
+
+.dm-item{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:5px;cursor:pointer;margin-bottom:2px;transition:.1s}
+.dm-item:hover{background:#35373c}
+.dm-item.active{background:#404249}
+.dm-item .nm{font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-weight:700;color:#fff;font-size:14px;flex:0 0 auto;background-size:cover;background-position:center}
+.avatar.sm{width:26px;height:26px;font-size:12px}
+.avatar.lg{width:40px;height:40px;font-size:16px}
+.avatar.online{position:relative}
+.avatar.online::after{content:'';position:absolute;right:-2px;bottom:-2px;width:11px;height:11px;
+  background:var(--presence-color, #23a559);border:3px solid var(--sidebar);border-radius:50%}
+
+.user-panel{background:#232428;padding:9px 10px 8px;display:flex;flex-direction:column;align-items:stretch;gap:7px;flex:0 0 auto;min-height:76px;border-top:1px solid #1f2023;position:relative;z-index:3}
+.user-panel .info{display:flex;align-items:center;gap:9px;width:100%;min-width:0;padding:3px 4px;border-radius:5px;cursor:pointer;overflow:hidden}
+.user-panel .info:hover{background:#2e3035}
+.user-panel .info > div:last-child{flex:1;min-width:0}
+.user-panel .nm{display:block;font-size:13px;font-weight:700;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.user-panel .st{display:block;font-size:11px;line-height:15px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.user-panel .acts{display:flex;align-items:center;justify-content:space-between;gap:4px;width:100%;padding:0 2px}
+.user-panel .acts .icon-btn{width:30px;height:28px;flex:0 0 auto}
+.icon-btn{width:32px;height:32px;border-radius:5px;display:flex;align-items:center;justify-content:center;
+  color:var(--muted);transition:.1s}
+.icon-btn:hover{background:#35373c;color:#dbdee1}
+.icon-btn.nitro-on{color:var(--nitro)}
+
+.nitro-badge{display:inline-block;background:linear-gradient(135deg,#ff73fa,#5865f2);color:#fff;font-size:9px;
+  font-weight:800;padding:1px 5px;border-radius:4px;letter-spacing:.4px;vertical-align:middle;margin-left:4px}
+.bot-tag{font-size:9px;background:var(--blurple);color:#fff;padding:1px 5px;border-radius:3px;font-weight:800;margin-left:4px;letter-spacing:.4px;vertical-align:middle}
+
+/* ---------- MAIN ---------- */
+.main{flex:1;display:flex;flex-direction:column;min-width:0;background:var(--chat)}
+.topbar{height:48px;display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid var(--border);
+  box-shadow:0 1px 0 rgba(0,0,0,.2);flex:0 0 auto}
+.topbar .ttl{font-weight:700;font-size:15px;display:flex;align-items:center;gap:6px}
+.topbar .spacer{flex:1}
+.topbar .icon-btn{color:var(--muted)}
+
+.chat{flex:1;overflow-y:auto;padding:16px 16px 8px;display:flex;flex-direction:column;gap:2px}
+.chat.empty{justify-content:center;align-items:center;color:var(--muted)}
+.msg{display:flex;gap:12px;padding:4px 8px;border-radius:5px;margin-bottom:2px}
+.msg:hover{background:#2e3035}
+.msg .body{min-width:0;flex:1}
+.msg .head{display:flex;align-items:baseline;gap:8px;margin-bottom:1px}
+.msg .author{font-weight:600;font-size:15px;color:#fff}
+.msg .time{font-size:11px;color:var(--muted)}
+.msg .text{font-size:15px;line-height:1.4;word-wrap:break-word;white-space:pre-wrap}
+.msg .sticker{font-size:64px;line-height:1;margin-top:4px}
+
+.composer{padding:0 16px 22px;flex:0 0 auto;position:relative}
+.composer-inner{background:var(--input);border-radius:8px;display:flex;align-items:center;padding:0 8px 0 16px;gap:2px}
+.composer input{flex:1;background:transparent;border:none;color:var(--text);font-size:15px;padding:13px 0}
+.composer input:focus{outline:none}
+.send-btn,.emoji-btn{width:38px;height:38px;border-radius:6px;color:var(--muted);transition:.15s;display:flex;align-items:center;justify-content:center}
+.send-btn:hover,.emoji-btn:hover{color:#fff;background:#4e5058}
+
+.emoji-picker{position:absolute;bottom:calc(100% + 8px);right:16px;width:340px;max-height:400px;
+  background:#2b2d31;border:1px solid #1e1f22;border-radius:10px;box-shadow:0 12px 40px rgba(0,0,0,.7);
+  display:flex;flex-direction:column;z-index:100;animation:pop .15s ease}
+.emoji-tabs{display:flex;border-bottom:1px solid #1e1f22;padding:8px 8px 0}
+.emoji-tab{padding:8px 12px;font-size:13px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;border-radius:5px 5px 0 0}
+.emoji-tab.active{color:#fff;border-bottom-color:var(--blurple)}
+.emoji-grid{flex:1;overflow-y:auto;padding:8px;display:grid;grid-template-columns:repeat(8,1fr);gap:2px}
+.emoji-cell{aspect-ratio:1;border-radius:5px;font-size:22px;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:.1s}
+.emoji-cell:hover{background:#404249;transform:scale(1.15)}
+.emoji-grid.stickers{grid-template-columns:repeat(3,1fr)}
+.emoji-grid.stickers .emoji-cell{font-size:52px;aspect-ratio:auto;height:80px}
+
+/* ---------- FRIENDS ---------- */
+.friends-view{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.friends-header{padding:16px 20px 0;border-bottom:1px solid var(--border)}
+.friends-header h2{font-size:20px;font-weight:700;margin-bottom:12px}
+.friends-tabs{display:flex;gap:4px}
+.ftab{padding:8px 12px;font-size:14px;font-weight:600;color:var(--muted);border-radius:5px 5px 0 0;
+  border-bottom:2px solid transparent;transition:.15s}
+.ftab:hover{color:#dbdee1;background:#35373c}
+.ftab.active{color:#fff;border-bottom-color:#fff}
+.friends-body{flex:1;overflow-y:auto;padding:20px}
+.friend-row{display:flex;align-items:center;gap:12px;padding:10px;border-radius:8px;transition:.1s}
+.friend-row:hover{background:#2e3035}
+.friend-row .info{flex:1;min-width:0}
+.friend-row .nm{font-size:15px;font-weight:600}
+.friend-row .st{font-size:12px;color:var(--muted)}
+.friend-row .btns{display:flex;gap:8px}
+.btn-sm{padding:7px 12px;border-radius:5px;font-size:13px;font-weight:600;background:#4e5058;color:#fff;transition:.15s;
+  display:inline-flex;align-items:center;gap:6px}
+.btn-sm:hover{background:#5d6069}
+.btn-sm.primary{background:var(--blurple)}
+.btn-sm.primary:hover{background:#4752c4}
+.btn-sm.green{background:var(--green)}
+.btn-sm.green:hover{background:#1f8c4c}
+.btn-sm.danger{background:var(--danger)}
+.btn-sm.danger:hover{background:#b92c30}
+
+.add-friend-box{background:#2b2d31;border:1px solid #232428;border-radius:8px;padding:16px;margin-bottom:20px}
+.add-friend-box h3{font-size:15px;margin-bottom:4px}
+.add-friend-box p{font-size:13px;color:var(--muted);margin-bottom:12px}
+.add-friend-form{display:flex;gap:8px}
+.add-friend-form input{flex:1;background:#1e1f22;border:1px solid #1e1f22;border-radius:6px;padding:10px 12px;
+  color:var(--text);font-size:14px}
+.add-friend-form input:focus{outline:none;border-color:var(--blurple)}
+
+.members{width:240px;background:var(--sidebar);overflow-y:auto;padding:16px 8px;flex:0 0 auto}
+.members h4{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);padding:0 8px 8px}
+.member{display:flex;align-items:center;gap:8px;padding:7px 6px;border-radius:5px;cursor:pointer;min-width:0}
+.member:hover{background:#35373c}
+.member .nm{font-size:13px;font-weight:500;min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.member-actions{display:flex;gap:4px;flex:0 0 auto}.member-actions .btn-sm{padding:5px 7px;font-size:11px}.profile-decoration{display:inline-flex;margin-left:4px;vertical-align:middle;filter:drop-shadow(0 0 5px #f5c451);font-size:15px}
+.member-empty{margin:8px;padding:12px;border:1px dashed #4a4c55;border-radius:8px;color:var(--muted);font-size:12px;line-height:1.5}
+.member-status{font-size:10px;color:#f0b232;margin-left:4px}
+@media(max-width:760px){
+  .rail{width:54px;flex:0 0 54px}
+  .rail-btn{width:40px;height:40px}
+  .sidebar{width:184px;flex:0 0 184px}
+  .main{min-width:0;flex:1}
+  .members{position:absolute;z-index:30;right:0;top:0;bottom:0;width:min(270px,78vw);box-shadow:-10px 0 28px rgba(0,0,0,.4)}
+  .members.hidden{display:none!important}
+}
+@media(max-width:480px){.sidebar{width:154px;flex:0 0 154px}.topbar{padding:0 9px}.chat{padding-left:8px;padding-right:8px}.composer{padding-left:8px;padding-right:8px}.user-panel{gap:6px}.user-panel .acts .icon-btn{width:28px;height:26px}}
+.modal:has(.admin-modal){max-width:900px;width:min(900px,96vw);padding:22px}.modal:has(.public-profile){max-width:540px;padding:0}.admin-modal{max-width:900px;width:100%}.admin-summary{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 16px}.admin-stat{background:#232428;border:1px solid #3b3d44;border-radius:8px;padding:10px 14px;font-size:13px}.admin-users{display:flex;flex-direction:column;gap:10px;max-height:58vh;overflow:auto;padding-right:4px}.admin-user-card{background:#27292e;border:1px solid #41434b;border-radius:9px;padding:12px}.admin-user-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.admin-user-name{flex:1;min-width:150px}.admin-user-sub{font-size:11px;color:var(--muted);margin-top:3px}.admin-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}.admin-control{background:#202125;border-radius:7px;padding:10px;min-width:0}.admin-control h4{font-size:12px;color:#dbdee1;margin-bottom:8px}.admin-control-line{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.admin-control input,.admin-control select{min-width:0;background:#1e1f22;border:1px solid #454750;color:#fff;border-radius:5px;padding:8px;font-size:12px}.admin-control input[type=number]{width:75px}.admin-control input[type=text]{width:100%;margin-top:6px}.admin-control select{flex:1}.admin-note{font-size:11px;color:var(--muted);margin-top:7px}.admin-tag{font-size:10px;background:#41434b;border-radius:10px;padding:3px 7px;color:#ddd}.admin-tag.root{background:#7651ad}.admin-tag.mod{background:#345e92}.public-profile{max-width:540px;padding:0;overflow:hidden}.public-profile-banner{height:135px;background:#202127 center/cover no-repeat}.public-profile-banner.empty{background:linear-gradient(120deg,#34364a,#202127 60%,#47304a)}.public-profile-content{padding:18px 22px 22px}.public-profile-top{display:flex;align-items:flex-end;gap:14px;margin-top:-48px}.public-profile-top .avatar{width:88px;height:88px;font-size:34px;border:6px solid #313338}.public-profile-names{padding-bottom:8px;min-width:0}.public-profile-names .pname{font-size:20px;font-weight:800;word-break:break-word}.public-profile-handle{font-size:12px;color:var(--muted)}.public-profile-bio{margin:16px 0;background:#27292e;border-radius:8px;padding:12px;font-size:14px;white-space:pre-wrap;word-break:break-word}.public-profile-meta{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}.public-profile-meta span{font-size:12px;background:#232428;border-radius:6px;padding:6px 9px;color:#dbdee1}.public-profile-roles{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}.public-profile-role{border-radius:20px;padding:4px 9px;font-size:11px;background:#232428;border:1px solid #555}.admin-public-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+@media(max-width:650px){.admin-controls{grid-template-columns:1fr}.admin-modal{padding:16px}.public-profile-content{padding:14px}.public-profile-top .avatar{width:76px;height:76px}}
+
+/* ---------- MODALS ---------- */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;
+  z-index:1000;padding:20px;animation:fade .15s;overflow-y:auto}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modal{background:#313338;border-radius:10px;max-width:460px;width:100%;padding:28px;animation:pop .2s ease;
+  box-shadow:0 16px 60px rgba(0,0,0,.7);margin:auto}
+.modal h2{font-size:22px;font-weight:700;margin-bottom:8px}
+.modal p{font-size:14px;color:var(--muted);line-height:1.5;margin-bottom:16px}
+.modal .field{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.modal .field label{font-size:12px;font-weight:700;text-transform:uppercase;color:var(--muted);letter-spacing:.4px}
+.modal .field input,.modal .field textarea,.modal .field select{background:#1e1f22;border:1px solid #1e1f22;border-radius:6px;
+  padding:11px 12px;color:var(--text);font-size:15px;font-family:inherit;resize:vertical;width:100%}
+.modal .field input:focus,.modal .field textarea:focus,.modal .field select:focus{outline:none;border-color:var(--blurple)}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:8px}
+.btn-ghost{padding:10px 16px;border-radius:6px;font-weight:600;font-size:14px;color:#dbdee1}
+.btn-ghost:hover{text-decoration:underline;background:#35373c}
+.btn-solid{padding:10px 16px;border-radius:6px;font-weight:600;font-size:14px;background:var(--blurple);color:#fff}
+.btn-solid:hover{background:#4752c4}
+
+.prof-preview{display:flex;align-items:center;gap:16px;padding:16px;background:#2b2d31;border-radius:10px;margin-bottom:20px}
+.prof-preview .avatar{width:64px;height:64px;font-size:28px}
+.prof-preview .pname{font-size:17px;font-weight:700}
+.prof-preview .pbio{font-size:13px;color:var(--muted);margin-top:2px}
+.color-palette{display:flex;gap:8px;flex-wrap:wrap}
+.color-swatch{width:36px;height:36px;border-radius:50%;border:3px solid transparent;cursor:pointer;transition:.15s;padding:0}
+.color-swatch:hover{transform:scale(1.1)}
+.color-swatch.sel{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.2)}
+.avatar-upload{display:flex;align-items:center;gap:12px;background:#2b2d31;border-radius:8px;padding:12px}
+.avatar-upload label{flex:1;cursor:pointer;font-size:13px;color:#dbdee1;font-weight:500}
+.avatar-upload input{display:none}
+.avatar-upload .btn-upload{padding:8px 14px;background:#4e5058;color:#fff;border-radius:5px;font-size:13px;font-weight:600}
+.avatar-upload .btn-upload:hover{background:#5d6069}
+.nitro-lock{font-size:11px;color:var(--nitro);font-weight:700;display:inline-flex;align-items:center;gap:4px;margin-top:4px}
+
+/* ---------- PRESENCE ---------- */
+.presence-option{display:flex;align-items:center;gap:12px;padding:11px 14px;
+  background:#2b2d31;border-radius:8px;cursor:pointer;transition:.15s;
+  font-size:14px;font-weight:500;width:100%;text-align:left;color:var(--text)}
+.presence-option:hover{background:#35373c}
+.presence-option.active{background:#404249;box-shadow:inset 0 0 0 2px var(--blurple)}
+.presence-option .dot{width:14px;height:14px;border-radius:50%;flex:0 0 auto}
+.presence-option .lbl{flex:1}
+.presence-option .hint{font-size:11px;color:var(--muted);font-weight:400;margin-top:2px}
+
+.nitro-modal{max-width:520px;text-align:center;background:linear-gradient(180deg,#2b2d31,#313338)}
+.nitro-glow{width:78px;height:78px;border-radius:22px;margin:0 auto 18px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#ff73fa,#5865f2);box-shadow:0 0 40px rgba(255,115,250,.6);color:#fff}
+.nitro-modal h2{font-size:26px;background:linear-gradient(135deg,#ff73fa,#5865f2);-webkit-background-clip:text;
+  background-clip:text;color:transparent;font-weight:800}
+.nitro-features{text-align:left;display:flex;flex-direction:column;gap:10px;margin:18px 0 22px;
+  background:#2b2d31;border-radius:8px;padding:16px}
+.nitro-features div{display:flex;gap:10px;align-items:center;font-size:14px}
+.nitro-features .ic{width:22px;height:22px;color:var(--nitro)}
+.nitro-timer{font-size:13px;color:var(--nitro);font-weight:600;margin-bottom:14px}
+
+.boost-modal{max-width:520px;background:linear-gradient(180deg,#2b2d31,#313338)}
+.boost-head{text-align:center;margin-bottom:20px}
+.boost-head h2{background:linear-gradient(135deg,#ff73fa,#5865f2);-webkit-background-clip:text;background-clip:text;color:transparent}
+.boost-current{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:14px}
+.boost-lvl-badge{width:70px;height:70px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#ff73fa,#5865f2);color:#fff;font-size:26px;font-weight:900;
+  box-shadow:0 0 30px rgba(255,115,250,.5)}
+.boost-count{font-size:15px;font-weight:600}
+.boost-count b{font-size:24px;color:var(--nitro);display:block}
+.boost-progress{background:#1e1f22;height:10px;border-radius:5px;overflow:hidden;margin-bottom:8px}
+.boost-progress-bar{height:100%;background:linear-gradient(90deg,#ff73fa,#5865f2);transition:width .4s ease}
+.boost-next{font-size:12px;color:var(--muted);text-align:center;margin-bottom:20px}
+.boost-perks{display:flex;flex-direction:column;gap:8px;margin-bottom:20px}
+.perk{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#2b2d31;border-radius:8px;
+  font-size:13px;border-left:3px solid #4e5058}
+.perk.unlocked{border-left-color:var(--nitro);background:rgba(255,115,250,.08)}
+.perk.locked{opacity:.5}
+.perk .lvl{font-size:11px;font-weight:800;color:var(--nitro);min-width:52px}
+.perk .lvl.l0{color:var(--muted)}
+
+/* ---------- CALL ---------- */
+.call-overlay{position:fixed;inset:0;background:#0d0e10;z-index:2000;display:flex;flex-direction:column;animation:fade .2s}
+.call-top{padding:16px 24px;display:flex;align-items:center;justify-content:space-between}
+.call-title{font-size:17px;font-weight:700}
+.call-title small{display:block;font-size:12px;color:var(--green);font-weight:500;margin-top:2px}
+.call-stage{flex:1;display:flex;align-items:center;justify-content:center;gap:20px;flex-wrap:wrap;padding:20px}
+.call-tile{width:280px;height:200px;background:#1e1f22;border-radius:14px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:12px;position:relative;overflow:hidden;border:2px solid #2b2d31}
+.call-tile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.call-tile.screen{width:440px;height:280px;border-color:var(--blurple)}
+.call-tile.screen video{object-fit:contain;transform:none;background:#000}
+.call-tile .nm{position:absolute;bottom:10px;left:12px;font-size:13px;font-weight:600;
+  background:rgba(0,0,0,.6);padding:3px 8px;border-radius:5px;z-index:2}
+.call-tile .avatar{width:72px;height:72px;font-size:30px}
+.call-controls{padding:24px;display:flex;justify-content:center;gap:14px}
+.call-btn{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:#2b2d31;color:#fff;transition:.15s}
+.call-btn:hover{background:#404249}
+.call-btn.off{background:#404249;color:#da373c}
+.call-btn.active{background:var(--blurple)}
+.call-btn.end{background:var(--danger)}
+.call-btn.end:hover{background:#b92c30}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1e1f22;color:#fff;
+  padding:12px 20px;border-radius:8px;font-size:14px;font-weight:500;z-index:3000;box-shadow:0 8px 30px rgba(0,0,0,.6);
+  animation:toastIn .25s ease}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,20px)}to{opacity:1;transform:translate(-50%,0)}}
+
+.server-tools{display:flex;gap:4px;padding:8px;border-bottom:1px solid var(--border)}
+.server-tools button{flex:1;background:#383a40;border-radius:5px;padding:7px 3px;font-size:11px;color:#ddd}
+.server-tools button:hover{background:#5865f2}
+.permission-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 16px}
+.permission-grid label{display:flex;align-items:center;gap:7px;background:#292b30;padding:8px;border-radius:6px;font-size:12px}
+.role-row{display:flex;align-items:center;gap:8px;padding:8px;background:#292b30;border-radius:6px;margin:6px 0}
+.role-dot{width:12px;height:12px;border-radius:50%}
+.nitro-lockline{font-size:11px;color:var(--nitro);font-weight:700;margin-top:5px}
+</style>
+</head>
+<body>
+
+<div id="authScreen" class="auth-screen">
+  <div class="auth-bg"></div>
+  <div class="vampus-layer" id="vampusLayer"></div>
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="logo-mark">D</div>
+      <h1>Dencord</h1>
+      <p class="auth-sub">Общайтесь. Создавайте. Звоните.</p>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" data-tab="login">Вход</button>
+      <button class="auth-tab" data-tab="register">Регистрация</button>
+    </div>
+    <form id="authForm" class="auth-form" autocomplete="off">
+      <label>Имя пользователя или Gmail
+        <input id="authUser" type="text" placeholder="denis или you@gmail.com" maxlength="40">
+      </label>
+      <label>Пароль
+        <input id="authPass" type="password" placeholder="••••••••">
+      </label>
+      <label id="authPass2Wrap" class="hidden">Повторите пароль
+        <input id="authPass2" type="password" placeholder="••••••••">
+      </label>
+      <label id="authEmailWrap" class="hidden">Gmail (необязательно)
+        <input id="authEmail" type="email" placeholder="you@gmail.com">
+      </label>
+      <div id="authError" class="auth-error"></div>
+      <button type="submit" class="btn-primary" id="authSubmit">Войти</button>
+      <button type="button" class="gmail-btn" id="gmailBtn">
+        <svg viewBox="0 0 24 24"><path fill="#4285F4" d="M22 6l-10 7L2 6V4l10 7 10-7z"/><path fill="#34A853" d="M2 4v16h4V8l6 4 6-4v12h4V4H2z" opacity=".3"/></svg>
+        Войти через Gmail
+      </button>
+    </form>
+    <div class="auth-hint">Демо: <b>alice</b> / <b>bob</b> — пароль <b>123456</b></div>
+    <div class="auth-reset" id="resetDemo">Забыли пароль? Сбросить демо-данные</div>
+  </div>
+</div>
+
+<div id="appScreen" class="app-screen hidden">
+  <div class="rail" id="rail"></div>
+  <div class="sidebar" id="sidebar"></div>
+  <div class="main">
+    <div class="topbar" id="topbar"></div>
+    <div class="chat" id="chat"></div>
+    <div class="composer" id="composer">
+      <div id="emojiPickerRoot"></div>
+      <div class="composer-inner">
+        <button id="emojiBtn" class="emoji-btn" title="Эмодзи и стикеры"></button>
+        <input id="msgInput" type="text" placeholder="Написать сообщение..." autocomplete="off">
+        <button id="sendBtn" class="send-btn" title="Отправить"></button>
+      </div>
+    </div>
+  </div>
+  <div class="members" id="members"></div>
+</div>
+
+<div id="modalRoot"></div>
+<div id="callRoot"></div>
+
+<script>
+/* =========================================================
+   DENCORD v4 — статусы присутствия (online/idle/dnd/invisible)
+   ========================================================= */
+
+const NITRO_TRIAL_MS = 6 * 3600000;
+
+const ICONS = {
+  users: '<path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>',
+  chat: '<path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/>',
+  bolt: '<path d="M7 2v11h3v9l7-12h-4l4-8z"/>',
+  logout: '<path d="M17 7l-1.41 1.41L18.17 11H8v2h10.17l-2.58 2.58L17 17l5-5zM4 5h8V3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h8v-2H4V5z"/>',
+  phone: '<path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>',
+  camera: '<path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/>',
+  cameraOff: '<path d="M21 6.5l-4 4V7c0-.55-.45-1-1-1H9.82L21 17.18V6.5zM3.27 2L2 3.27 4.73 6H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.21 0 .39-.08.54-.18L19.73 21 21 19.73 3.27 2z"/>',
+  screen: '<path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h7v2H8v2h8v-2h-2v-2h7c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/>',
+  send: '<path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>',
+  mic: '<path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15c-.08-.49-.49-.85-.98-.85-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z"/>',
+  micOff: '<path d="M19 11h-1.7c0 .74-.16 1.43-.43 2.05l1.23 1.23c.56-.98.9-2.09.9-3.28zm-4.02.17c0-.06.02-.11.02-.17V5c0-1.66-1.34-3-3-3S9 3.34 9 5v.18l5.98 5.99zM4.27 3L3 4.27l6.01 6.01V11c0 1.66 1.33 3 2.99 3 .22 0 .44-.03.65-.08l1.66 1.66c-.71.33-1.5.52-2.31.52-2.76 0-5.3-2.1-5.3-5.1H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c.91-.13 1.77-.45 2.54-.9L19.73 21 21 19.73 4.27 3z"/>',
+  phoneOff: '<path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08c-.18-.17-.29-.42-.29-.7 0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28-.79-.74-1.69-1.36-2.67-1.85-.33-.16-.56-.5-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/>',
+  hash: '<path d="M20 10V8h-4V4h-2v4h-4V4H8v4H4v2h4v4H4v2h4v4h2v-4h4v4h2v-4h4v-2h-4v-4h4zm-6 4h-4v-4h4v4z"/>',
+  volume: '<path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/>',
+  plus: '<path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>',
+  link: '<path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/>',
+  settings: '<path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>',
+  close: '<path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>',
+  edit: '<path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>',
+  star: '<path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>',
+  file: '<path d="M6 2c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6H6zm7 7V3.5L18.5 9H13z"/>',
+  emoji: '<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm3.5-9c.83 0 1.5-.67 1.5-1.5S16.33 8 15.5 8 14 8.67 14 9.5s.67 1.5 1.5 1.5zm-7 0c.83 0 1.5-.67 1.5-1.5S9.33 8 8.5 8 7 8.67 7 9.5 7.67 11 8.5 11zm3.5 6.5c2.33 0 4.31-1.46 5.11-3.5H6.89c.8 2.04 2.78 3.5 5.11 3.5z"/>',
+  rocket: '<path d="M12 2c-3 2-5 6-5 10v3l-2 3v2l4-1h6l4 1v-2l-2-3v-3c0-4-2-8-5-10zm0 12c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/>'
+};
+function ic(name, size = 18){
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor">${ICONS[name] || ''}</svg>`;
+}
+
+/* ---------- Утилиты ---------- */
+const uid = () => Math.random().toString(36).slice(2, 10);
+const now = () => Date.now();
+const DAY = 86400000;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtTime = ts => new Date(ts).toLocaleTimeString('ru-RU', {hour:'2-digit', minute:'2-digit'});
+const COLORS = ['#5865f2','#3ba55d','#faa81a','#ed4245','#eb459e','#57f287','#00a8fc','#f26522'];
+function avatarColor(id){ let h=0; for(const c of String(id)) h=(h*31+c.charCodeAt(0))>>>0; return COLORS[h%COLORS.length]; }
+function initial(name){ return (name||'?').trim()[0].toUpperCase(); }
+
+/* ---------- Статусы присутствия ---------- */
+const PRESENCE = {
+  online:    { label: 'В сети',        color: '#23a559', hint: 'Вы доступны для всех' },
+  idle:      { label: 'Неактивен',      color: '#f0b232', hint: 'Вы отошли от компьютера' },
+  dnd:       { label: 'Не беспокоить',  color: '#f23f43', hint: 'Вы не хотите получать уведомления' },
+  invisible: { label: 'Не в сети',      color: '#80848e', hint: 'Другие видят вас как «Не в сети»' }
+};
+function presenceOf(user){
+  if(!user) return 'invisible';
+  return (user.profile && user.profile.presence) || 'online';
+}
+function presenceColor(p){ return (PRESENCE[p] || PRESENCE.invisible).color; }
+function presenceLabel(p){ return (PRESENCE[p] || PRESENCE.invisible).label; }
+
+/* ---------- Шрифты для ника (Nitro) ---------- */
+const NITRO_FONTS = [
+  { id:'default',   name:'По умолчанию', css:'' },
+  { id:'serif',     name:'Serif — Playfair Display', css:'"Playfair Display", Georgia, serif' },
+  { id:'mono',      name:'Monospace — Roboto Mono', css:'"Roboto Mono", "Courier New", monospace' },
+  { id:'impact',    name:'Жирный — Bebas Neue', css:'"Bebas Neue", Impact, sans-serif' },
+  { id:'comic',     name:'Comic Neue', css:'"Comic Neue", "Comic Sans MS", cursive' },
+  { id:'cursive',   name:'Рукописный — Pacifico', css:'Pacifico, cursive' },
+  { id:'fantasy',   name:'Russo One', css:'"Russo One", fantasy' },
+  { id:'mojangles', name:'Minecraft-пиксельный (похожий)', css:'"Press Start 2P", monospace' },
+  { id:'pixel',     name:'Пиксельный — Press Start 2P', css:'"Press Start 2P", monospace' },
+  { id:'arial',     name:'Open Sans', css:'"Open Sans", Arial, sans-serif' },
+  { id:'verdana',   name:'Nunito Sans', css:'"Nunito Sans", Verdana, sans-serif' },
+  { id:'trebuchet', name:'Rubik', css:'Rubik, "Trebuchet MS", sans-serif' },
+  { id:'times',     name:'Lora', css:'Lora, "Times New Roman", serif' },
+  { id:'rounded',   name:'Rounded — Comfortaa', css:'Comfortaa, ui-rounded, sans-serif' }
+];
+function fontById(id){ return NITRO_FONTS.find(f => f.id === id) || NITRO_FONTS[0]; }
+
+const EMOJIS = [
+  '😀','😂','🥰','😎','🤔','😴','🤯','🥳',
+  '😍','😘','🤪','🤨','😤','😢','😭','😡',
+  '👍','👎','👏','🙌','🤝','💪','✌️','🤞',
+  '❤️','🧡','💛','💚','💙','💜','🖤','🤍',
+  '🔥','✨','⭐','💯','🎉','🎊','🎁','🏆',
+  '🍕','🍔','🍟','🌮','🍩','🍪','☕','🍺',
+  '🐱','🐶','🦊','🐼','🐸','🦄','🐙','🦋',
+  '🚀','⚡','💎','🌟','🎮','🎧','📱','💻'
+];
+const STICKERS = ['😂','😍','🥳','😎','🤯','😭','🔥','💯','🎉'];
+
+/* ---------- Профиль ---------- */
+function displayName(user){
+  if(!user) return '???';
+  return (user.profile && user.profile.displayName) || user.username;
+}
+function userColor(user){
+  if(!user) return '#5865f2';
+  return (user.profile && user.profile.avatarColor) || avatarColor(user.id);
+}
+function userStatus(user){
+  if(!user) return 'В сети';
+  if(user.profile && user.profile.status) return user.profile.status;
+  return presenceLabel(presenceOf(user));
+}
+function userBio(user){ return (user && user.profile && user.profile.bio) || ''; }
+function avatarHTML(user, size = 'md', extraClass = ''){
+  if(!user) return `<div class="avatar ${size} ${extraClass}" style="background:#5865f2">?</div>`;
+  const cls = `avatar ${size === 'lg' ? 'lg' : size === 'sm' ? 'sm' : ''} ${extraClass}`.trim();
+  const name = displayName(user);
+  const img = user.profile && user.profile.avatarData;
+  const pres = presenceOf(user);
+  const presStyle = extraClass.includes('online') ? `--presence-color:${presenceColor(pres)};` : '';
+  if(img){
+    return `<div class="${cls}" style="background-image:url(${img});background-size:cover;background-position:center;${presStyle}"></div>`;
+  }
+  return `<div class="${cls}" style="background:${userColor(user)};${presStyle}">${esc(initial(name))}</div>`;
+}
+function nameStyle(user){
+  if(!user || !user.profile) return '';
+  const p=user.profile, styles=[];
+  if(nitroStatus(user).active && p.fontId){ const f=fontById(p.fontId); if(f.css) styles.push(`font-family:${f.css}`); }
+  if(nitroStatus(user).active && p.nickColor1){
+    styles.push(p.nickGradient && p.nickColor2
+      ? `background:linear-gradient(90deg,${p.nickColor1},${p.nickColor2});-webkit-background-clip:text;background-clip:text;color:transparent`
+      : `color:${p.nickColor1}`);
+  }
+  return styles.length ? `style="${styles.join(';')}"` : '';
+}
+function nitroBadgeHTML(user){ return nitroStatus(user).active ? '<span class="nitro-badge">NITRO</span>' : ''; }
+function botBadgeHTML(user){ return (user && user.isBot) ? '<span class="bot-tag">BOT</span>' : ''; }
+function badgesHTML(user){
+  const active=nitroStatus(user).active, deco=active?(user.profile?.decoration||'') : '';
+  const decorations={crown:'👑',halo:'😇',flame:'🔥',orbit:'🪐',star:'🌟'};
+  return botBadgeHTML(user)+nitroBadgeHTML(user)+(deco&&decorations[deco]?`<span class="profile-decoration" title="Украшение профиля">${decorations[deco]}</span>`:'');
+}
+
+/* ---------- Nitro ---------- */
+function nitroStatus(user){
+  const n = (user && user.nitro) || { trialUsed:false, expiresAt:0, plan:null };
+  const permanent = !!n.permanent;
+  const active = permanent || (!!n.expiresAt && Number(n.expiresAt) > now());
+  return { active, permanent, trialUsed: !!n.trialUsed, expiresAt: n.expiresAt || 0, plan: n.plan };
+}
+function activateTrial(){
+  const u = me();
+  u.nitro = { trialUsed:true, expiresAt: now() + NITRO_TRIAL_MS, plan:'Nitro' };
+  saveDB(); closeModal(); renderAll();
+  toast('🎉 Nitro активирован на 6 часов!');
+}
+
+/* ---------- Бусты ---------- */
+const BOOST_THRESHOLDS = [0, 2, 7, 14];
+const BOOST_PERKS = [
+  { level:0, text:'Базовые возможности' },
+  { level:1, text:'Звук 128 kbps' },
+  { level:1, text:'+50 MB для загрузок' },
+  { level:1, text:'Кастомный значок сервера' },
+  { level:2, text:'Звук 256 kbps' },
+  { level:2, text:'+100 MB для загрузок' },
+  { level:2, text:'HD-трансляция экрана' },
+  { level:2, text:'Кастомный баннер сервера' },
+  { level:3, text:'Звук 384 kbps' },
+  { level:3, text:'+200 MB для загрузок' },
+  { level:3, text:'Анимированный значок сервера' },
+  { level:3, text:'Кастомный URL сервера' }
+];
+function serverBoostLevel(srv){
+  if(!srv) return 0;
+  const c = srv.boosts || 0;
+  if(c >= BOOST_THRESHOLDS[3]) return 3;
+  if(c >= BOOST_THRESHOLDS[2]) return 2;
+  if(c >= BOOST_THRESHOLDS[1]) return 1;
+  return 0;
+}
+function boostServer(serverId){
+  const srv = db.servers.find(s => s.id === serverId);
+  if(!srv) return;
+  srv.boosters = srv.boosters || [];
+  if(srv.boosters.includes(me().id)) return toast('Вы уже бустили этот сервер');
+  srv.boosters.push(me().id);
+  srv.boosts = (srv.boosts || 0) + 1;
+  saveDB();
+  const lvl = serverBoostLevel(srv);
+  toast(`🚀 Сервер забустен! Теперь бустов: ${srv.boosts}`);
+  closeModal(); renderAll();
+  if(lvl > 0) setTimeout(() => toast(`✨ Сервер достиг уровня ${lvl}!`), 900);
+}
+
+function toast(text){
+  const t = document.createElement('div');
+  t.className = 'toast'; t.textContent = text;
+  document.body.appendChild(t);
+  setTimeout(()=>{ t.style.opacity='0'; t.style.transition='opacity .3s'; setTimeout(()=>t.remove(),300); }, 2200);
+}
+
+/* ---------- Вампусы ---------- */
+function vampusSVG(opts = {}){
+  const eyeColor = opts.eyeColor || '#ffd166';
+  const bodyColor = opts.bodyColor || '#0e0e10';
+  return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <polygon points="35,75 55,15 95,65" fill="${bodyColor}"/>
+    <polygon points="165,75 145,15 105,65" fill="${bodyColor}"/>
+    <ellipse cx="100" cy="125" rx="88" ry="75" fill="${bodyColor}"/>
+    <g class="eyes">
+      <circle cx="70" cy="110" r="24" fill="#fff"/>
+      <circle cx="130" cy="110" r="24" fill="#fff"/>
+      <g class="pupil">
+        <circle cx="70" cy="110" r="13" fill="${eyeColor}"/>
+        <circle cx="130" cy="110" r="13" fill="${eyeColor}"/>
+        <circle cx="70" cy="110" r="7" fill="#000"/>
+        <circle cx="130" cy="110" r="7" fill="#000"/>
+        <circle cx="65" cy="105" r="3" fill="#fff"/>
+        <circle cx="125" cy="105" r="3" fill="#fff"/>
+      </g>
+    </g>
+    <path d="M 95 140 L 105 140 L 100 148 Z" fill="#ff73fa"/>
+    <path d="M 100 148 Q 85 160 75 152" stroke="#666" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M 100 148 Q 115 160 125 152" stroke="#666" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <line x1="20" y1="130" x2="55" y2="135" stroke="#666" stroke-width="2" stroke-linecap="round"/>
+    <line x1="20" y1="145" x2="55" y2="145" stroke="#666" stroke-width="2" stroke-linecap="round"/>
+    <line x1="180" y1="130" x2="145" y2="135" stroke="#666" stroke-width="2" stroke-linecap="round"/>
+    <line x1="180" y1="145" x2="145" y2="145" stroke="#666" stroke-width="2" stroke-linecap="round"/>
+  </svg>`;
+}
+function spawnVampuses(){
+  const layer = document.getElementById('vampusLayer');
+  if(!layer) return;
+  const configs = [
+    { left:'4%',  top:'8%',  size:150, opacity:.20, delay:0,   dur:9,  eyeColor:'#ffd166', rotate:-6 },
+    { left:'80%', top:'12%', size:120, opacity:.16, delay:-3,  dur:11, eyeColor:'#ff73fa', rotate:8 },
+    { left:'10%', top:'68%', size:130, opacity:.18, delay:-5,  dur:10, eyeColor:'#57f287', rotate:4 },
+    { left:'76%', top:'70%', size:160, opacity:.18, delay:-7,  dur:12, eyeColor:'#ffd166', rotate:-8 },
+    { left:'46%', top:'2%',  size:90,  opacity:.14, delay:-1,  dur:8,  eyeColor:'#5865f2', rotate:0 },
+    { left:'55%', top:'82%', size:100, opacity:.14, delay:-4,  dur:13, eyeColor:'#ff73fa', rotate:3 }
+  ];
+  layer.innerHTML = configs.map(c => `
+    <div class="vampus" style="left:${c.left};top:${c.top};width:${c.size}px;opacity:${c.opacity};
+      animation-delay:${c.delay}s;animation-duration:${c.dur}s;transform:rotate(${c.rotate}deg);">
+      ${vampusSVG({ eyeColor: c.eyeColor })}
+    </div>`).join('');
+}
+
+/* ---------- База ---------- */
+const DB_KEY = 'dencord_db_v1';
+const SESSION_KEY = 'dencord_session_v1';
+let db = { users:[], servers:[], messages:[], friendships:[], dms:[] };
+let session = null;
+
+function loadDB(){ try{ const r = localStorage.getItem(DB_KEY); if(r) db = Object.assign(db, JSON.parse(r)); }catch(e){} }
+function saveDB(){ localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+function loadSession(){ try{ const r = localStorage.getItem(SESSION_KEY); if(r) session = JSON.parse(r); }catch(e){} }
+function saveSession(){ if(session) localStorage.setItem(SESSION_KEY, JSON.stringify(session)); else localStorage.removeItem(SESSION_KEY); }
+
+function seed(){
+  if(!db.users.find(u => u.username === 'alice')){
+    db.users.push({ id: uid(), username:'alice', password:'123456',
+      nitro:{ trialUsed:true, expiresAt: now()+30*DAY, plan:'Nitro' }, profile:{} });
+  }
+  if(!db.users.find(u => u.username === 'bob')){
+    db.users.push({ id: uid(), username:'bob', password:'123456',
+      nitro:{ trialUsed:true, expiresAt: now()+10*DAY, plan:'Nitro Classic' }, profile:{} });
+  }
+  if(!db.users.find(u => u.isBot)){
+    db.users.push({
+      id: 'dencord-bot', username: 'Dencord', password: '', isBot: true,
+      nitro: { trialUsed:true, expiresAt:0, plan:null },
+      profile: {
+        displayName:'Dencord', status:'Официальный бот',
+        bio:'Я — Dencord Bot. Расскажу про сервис и помогу.',
+        avatarColor:'#5865f2', presence:'online'
+      }
+    });
+  }
+  saveDB();
+}
+
+const me = () => db.users.find(u => u.id === session.userId);
+const userById = id => db.users.find(u => u.id === id);
+const botUser = () => db.users.find(u => u.isBot);
+
+const state = { view: 'home', serverId: null, channelId: null, dmId: null, friendsTab: 'all' };
+
+/* ---------- Друзья ---------- */
+function friendshipBetween(a, b){ return db.friendships.find(f => (f.a === a && f.b === b) || (f.a === b && f.b === a)); }
+function areFriends(a, b){ const f = friendshipBetween(a, b); return f && f.status === 'accepted'; }
+function myFriends(){
+  return db.friendships.filter(f => f.status === 'accepted' && (f.a === me().id || f.b === me().id))
+    .map(f => userById(f.a === me().id ? f.b : f.a)).filter(Boolean);
+}
+function addFriendByName(name){
+  const target = db.users.find(u => u.username.toLowerCase() === name.toLowerCase().trim());
+  if(!target) return { ok:false, msg:'Пользователь не найден' };
+  if(target.id === me().id) return { ok:false, msg:'Нельзя добавить себя' };
+  if(areFriends(me().id, target.id)) return { ok:false, msg:'Уже в друзьях' };
+  db.friendships.push({ id: uid(), a: me().id, b: target.id, status:'accepted', ts: now() });
+  saveDB();
+  return { ok:true, msg:`${displayName(target)} теперь у вас в друзьях!` };
+}
+
+/* ---------- DM ---------- */
+function getOrCreateDMBetween(a, b){
+  let dm = db.dms.find(d => (d.users[0] === a && d.users[1] === b) || (d.users[0] === b && d.users[1] === a));
+  if(!dm){ dm = { id: uid(), users:[a, b] }; db.dms.push(dm); saveDB(); }
+  return dm;
+}
+function getOrCreateDM(otherId){ return getOrCreateDMBetween(me().id, otherId); }
+function activeChannelId(){ return state.view === 'server' ? state.channelId : state.dmId; }
+function currentServer(){ return db.servers.find(s => s.id === state.serverId) || null; }
+function myServers(){ return db.servers.filter(s => { ensureServerData(s); return s.members.includes(me().id) && !activeServerBan(s, me().id); }); }
+
+/* ---------- Бот ---------- */
+function sendBotWelcome(userId){
+  const user = userById(userId);
+  if(!user || user.welcomeSent) return;
+  const bot = botUser();
+  if(!bot) return;
+  user.welcomeSent = true; saveDB();
+  const dm = getOrCreateDMBetween(userId, bot.id);
+  const text = `Привет, ${displayName(user)}! 👋
+
+Я — Dencord Bot, официальный помощник сервиса.
+
+Что тебе доступно прямо сейчас:
+⚡ Nitro на 6 часов бесплатно — нажми на значок молнии в панели слева
+👥 Добавляй друзей по имени пользователя
+🏰 Создавай серверы (кнопка + слева) и приглашай друзей
+🚀 Бусти серверы — до 3 уровня, как в Discord
+📞 Звони друзьям, делись экраном прямо в звонке
+🎨 Настрой свой профиль: аватарку, ник, статус и цвет
+🟢 Меняй статус присутствия: В сети, Неактивен, Не беспокоить, Не в сети
+
+Если будут вопросы — просто напиши мне! 😊`;
+  setTimeout(() => {
+    db.messages.push({ id: uid(), channelId: dm.id, authorId: bot.id, text, ts: now() });
+    saveDB();
+    if(session && session.userId === userId && activeChannelId() === dm.id) renderMessages();
+  }, 700);
+}
+
+/* =========================================================
+   РЕНДЕР
+   ========================================================= */
+function renderAll(){
+  if(state.view==='server'){
+    const srv=currentServer();
+    if(srv)ensureServerData(srv);
+    if(!srv || !Array.isArray(srv.members) || !srv.members.includes(me().id) || activeServerBan(srv,me().id)){
+      state.view='home';state.serverId=null;state.channelId=null;state.dmId=null;
+    }
+  }
+  renderRail(); renderSidebar(); renderMain(); renderMembers();
+}
+
+function renderRail(){
+  const rail = $('#rail');
+  let html = `<div class="rail-btn home ${state.view==='home'?'active':''}" data-action="home" title="Личные сообщения">D</div><div class="rail-sep"></div>`;
+  myServers().forEach(s => {
+    const active = state.view==='server' && state.serverId===s.id;
+    const lvl = serverBoostLevel(s);
+    const lvlBadge = lvl > 0 ? `<span class="lvl-tag">${lvl}</span>` : '';
+    html += `<div class="rail-btn ${active?'active':''}" data-action="server" data-id="${s.id}" title="${esc(s.name)}">
+      ${esc(initial(s.name))}${lvlBadge}</div>`;
+  });
+  html += `<div class="rail-btn add" data-action="create-server" title="Создать сервер">${ic('plus',24)}</div>`;
+  rail.innerHTML = html;
+}
+
+function renderSidebar(){
+  const sb = $('#sidebar');
+  let html = '';
+
+  if(state.view === 'home'){
+    html += `<div class="server-header"><span class="name">Личные сообщения</span></div>`;
+    html += `<div class="sidebar-scroll">`;
+    html += `<div class="chan ${state.dmId===null?'active':''}" data-action="friends"><span class="ico">${ic('users',16)}</span> Друзья</div>`;
+    html += `<div class="chan-cat">Личные сообщения</div>`;
+
+    const dms = db.dms.filter(d => d.users.includes(me().id));
+    if(dms.length === 0){
+      html += `<div style="padding:6px 10px;font-size:13px;color:var(--muted)">Пока нет диалогов</div>`;
+    }
+    dms.forEach(d => {
+      const other = userById(d.users.find(x => x !== me().id));
+      if(!other) return;
+      html += `<div class="dm-item ${state.dmId===d.id?'active':''}" data-action="dm" data-id="${d.id}">
+        ${avatarHTML(other, 'sm', 'online')}
+        <div class="nm" ${nameStyle(other)}>${esc(displayName(other))}${badgesHTML(other)}</div>
+      </div>`;
+    });
+    html += `</div>`;
+  } else {
+    const srv = currentServer();
+    if(!srv){ state.view='home'; return renderSidebar(); }
+    const lvl = serverBoostLevel(srv);
+    const boosts = srv.boosts || 0;
+    html += `<div class="server-header">
+      <span class="name">${esc(srv.name)}</span>
+      <span class="boost-badge lvl-${lvl}" data-action="boost" title="Бусты сервера">
+        ${ic('rocket',11)} ${boosts > 0 ? 'Ур. '+lvl : '+буст'}
+      </span>
+      <button class="icon-btn" data-action="invite" title="Пригласить">${ic('link',16)}</button>
+    </div>`;
+    html += `<div class="server-tools">
+      <button data-action="server-settings">⚙ Настройки</button>
+      <button data-action="create-channel">＋ Канал</button>
+      <button data-action="manage-roles">♟ Роли</button>
+    </div>`;
+    html += `<div class="sidebar-scroll">`;
+    ensureServerData(srv);
+    const renderChannel = c => c.type==='text'
+      ? `<div class="chan ${state.channelId===c.id?'active':''}" data-action="channel" data-id="${c.id}"><span class="ico">${ic('hash',16)}</span> ${esc(c.name)}</div>`
+      : `<div class="chan voice" data-action="voice" data-id="${c.id}" data-name="${esc(c.name)}"><span class="ico">${ic('volume',16)}</span> ${esc(c.name)}</div>`;
+    html += `<div class="chan-cat">Каналы</div>`;
+    html += srv.channels.filter(c=>!c.categoryId).map(renderChannel).join('');
+    (srv.categories||[]).forEach(cat=>{ html += `<div class="chan-cat">${esc(cat.name)}</div>`; html += srv.channels.filter(c=>c.categoryId===cat.id).map(renderChannel).join(''); });
+    // Каналы уже выведены выше с учётом категорий — не дублируем их.
+    html += `</div>`;
+  }
+
+  const u = me();
+  const st = nitroStatus(u);
+  html += `<div class="user-panel">
+    <div class="info" data-action="view-profile" data-id="${u.id}" title="Открыть мой профиль">
+      ${avatarHTML(u, 'md', 'online')}
+      <div style="min-width:0">
+        <div class="nm" ${nameStyle(u)}>${esc(displayName(u))}${st.active?'<span class="nitro-badge">NITRO</span>':''}</div>
+        <div class="st">${esc(userStatus(u))}</div>
+      </div>
+    </div>
+    <div class="acts">
+      <button class="icon-btn" data-action="view-profile" data-id="${u.id}" title="Мой профиль">👤</button>
+      <button class="icon-btn ${st.active?'nitro-on':''}" data-action="nitro" title="Nitro">${ic('bolt',16)}</button>
+      ${isSiteAdmin()?'<button class="icon-btn" data-action="admin-panel" title="Админ-панель">🛡</button>':''}
+      <button class="icon-btn" data-action="profile" title="Настройки профиля">${ic('settings',16)}</button>
+      <button class="icon-btn" data-action="logout" title="Выйти">${ic('logout',16)}</button>
+    </div>
+  </div>`;
+  sb.innerHTML = html;
+}
+
+function renderMain(){
+  const topbar = $('#topbar');
+  const chat = $('#chat');
+  const composer = $('#composer');
+
+  if(state.view === 'home' && !state.dmId){
+    composer.classList.add('hidden');
+    topbar.innerHTML = `<div class="ttl">${ic('users',16)} Друзья</div>`;
+    chat.classList.remove('empty');
+    chat.style.padding = '0';
+    chat.innerHTML = renderFriendsHTML();
+    return;
+  }
+
+  chat.style.padding = '16px 16px 8px';
+  composer.classList.remove('hidden');
+
+  let title = '';
+  if(state.view === 'server'){
+    const srv = currentServer();
+    const ch = srv.channels.find(c => c.id === state.channelId);
+    title = `<span style="color:var(--muted)">${ic('hash',16)}</span> ${esc(ch ? ch.name : '')}`;
+  } else {
+    const dmObj = db.dms.find(d => d.id === state.dmId);
+    const other = dmObj ? userById(dmObj.users.find(x => x !== me().id)) : null;
+    title = other ? `<span ${nameStyle(other)}>@ ${esc(displayName(other))}</span>${badgesHTML(other)}` : '';
+  }
+
+  topbar.innerHTML = `
+    <div class="ttl">${title}</div>
+    <div class="spacer"></div>
+    ${state.view==='server' ? `<button class="icon-btn" data-action="boost" title="Бусты">${ic('rocket',16)}</button>` : ''}
+    <button class="icon-btn" data-action="call-current" title="Позвонить">${ic('phone',16)}</button>
+    <button class="icon-btn" data-action="toggle-members" title="Участники">${ic('users',16)}</button>`;
+
+  renderMessages();
+}
+
+function renderMessages(){
+  const chat = $('#chat');
+  const cid = activeChannelId();
+  const msgs = db.messages.filter(m => m.channelId === cid).sort((a,b)=>a.ts-b.ts);
+
+  if(msgs.length === 0){
+    chat.classList.add('empty');
+    chat.innerHTML = `<div style="text-align:center;color:var(--muted)">
+      <div style="margin-bottom:14px;opacity:.4">${ic('chat',64)}</div>
+      <div style="font-size:16px;font-weight:600;color:#dbdee1">Пока нет сообщений</div>
+      <div style="font-size:14px;margin-top:4px">Напишите первым!</div></div>`;
+    return;
+  }
+  chat.classList.remove('empty');
+
+  let html = '';
+  msgs.forEach(m => {
+    const author = userById(m.authorId);
+    const name = author ? displayName(author) : 'Неизвестный';
+    const badge = author ? badgesHTML(author) : '';
+    const ns = author ? nameStyle(author) : '';
+    html += `<div class="msg">
+      ${avatarHTML(author, 'md')}
+      <div class="body">
+        <div class="head">
+          <span class="author" ${ns}>${esc(name)}${badge}</span>
+          <span class="time">${fmtTime(m.ts)}</span>
+        </div>`;
+    if(m.type === 'sticker'){
+      html += `<div class="sticker">${esc(m.text)}</div>`;
+    } else {
+      html += `<div class="text">${esc(m.text)}</div>`;
+    }
+    html += `</div></div>`;
+  });
+  chat.innerHTML = html;
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function renderFriendsHTML(){
+  const friends = myFriends();
+  let html = `<div class="friends-view">
+    <div class="friends-header">
+      <h2>Друзья <span style="color:var(--muted);font-size:14px;font-weight:500">— ${friends.length}</span></h2>
+      <div class="friends-tabs">
+        <button class="ftab ${state.friendsTab==='all'?'active':''}" data-action="friends-tab" data-tab="all">Все друзья</button>
+        <button class="ftab ${state.friendsTab==='add'?'active':''}" data-action="friends-tab" data-tab="add">Добавить в друзья</button>
+      </div>
+    </div>
+    <div class="friends-body">`;
+
+  if(state.friendsTab === 'add'){
+    html += `<div class="add-friend-box">
+      <h3>Добавить в друзья</h3>
+      <p>Введите имя пользователя Dencord, чтобы отправить заявку.</p>
+      <div class="add-friend-form">
+        <input id="friendInput" type="text" placeholder="Имя пользователя" maxlength="20">
+        <button class="btn-sm primary" data-action="add-friend">${ic('plus',14)} Отправить</button>
+      </div>
+    </div>`;
+  }
+
+  if(friends.length === 0){
+    html += `<div style="text-align:center;color:var(--muted);padding:40px 0">
+      <div style="margin-bottom:12px;opacity:.4">${ic('users',56)}</div>
+      <div style="font-size:15px;font-weight:600;color:#dbdee1">Пока нет друзей</div>
+      <div style="font-size:13px;margin-top:4px">Перейдите во вкладку «Добавить в друзья»</div>
+    </div>`;
+  } else {
+    friends.forEach(f => {
+      html += `<div class="friend-row">
+        ${avatarHTML(f, 'md', 'online')}
+        <div class="info">
+          <div class="nm" ${nameStyle(f)}>${esc(displayName(f))}${badgesHTML(f)}</div>
+          <div class="st">${esc(userStatus(f))}</div>
+        </div>
+        <div class="btns">
+          <button class="btn-sm" data-action="view-profile" data-id="${f.id}">Профиль</button>
+          <button class="btn-sm" data-action="open-dm" data-id="${f.id}">${ic('chat',14)} Написать</button>
+          <button class="btn-sm green" data-action="call-user" data-id="${f.id}">${ic('phone',14)} Позвонить</button>
+        </div>
+      </div>`;
+    });
+  }
+  html += `</div></div>`;
+  return html;
+}
+
+function renderMembers(){
+  const el = $('#members');
+  if(state.view !== 'server'){ el.classList.add('hidden'); return; }
+  const srv = currentServer();
+  if(!srv){ el.innerHTML=''; el.classList.add('hidden'); return; }
+  ensureServerData(srv);
+  // На узком экране участники открываются кнопкой с иконкой людей в верхней панели.
+  if(window.innerWidth<=760) el.classList.add('hidden'); else el.classList.remove('hidden');
+  const memberIds=[...new Set(srv.members)].filter(id=>userById(id)&&!activeServerBan(srv,id));
+  const canRoles=canManageServer(srv), canMod=canModerateServer(srv);
+  let html = `<h4>Участники — ${memberIds.length}</h4>`;
+  if(canRoles) html += `<button class="btn-sm primary" style="width:calc(100% - 12px);margin:0 6px 10px;justify-content:center" data-action="invite">＋ Пригласить людей</button>`;
+  if(!memberIds.length){
+    html += `<div class="member-empty">Пока участников нет. Используйте «Пригласить людей», чтобы добавить зарегистрированные аккаунты в этот сервер.</div>`;
+  }
+  memberIds.forEach(id => {
+    const u = userById(id); if(!u) return;
+    const mute=activeServerMute(srv,id);
+    html += `<div class="member">
+      <div data-action="view-profile" data-id="${u.id}" title="Открыть профиль">${avatarHTML(u, 'sm', 'online')}</div>
+      <div class="nm" data-action="view-profile" data-id="${u.id}" title="Открыть профиль" ${nameStyle(u)}>${esc(displayName(u))}${badgesHTML(u)}${mute?'<span class="member-status"> MUTE</span>':''}${u.id===me().id?'<span class="member-status"> Вы</span>':''}</div>
+      <div class="member-actions">
+        <button class="btn-sm" data-action="view-profile" data-id="${u.id}" title="Посмотреть профиль">Профиль</button>
+        ${canRoles?`<button class="btn-sm" data-action="assign-roles" data-user="${u.id}" title="Выдать роли">Роли</button>`:''}
+        ${canMod&&u.id!==me().id&&u.id!==srv.ownerId?`<button class="btn-sm" data-action="member-manage" data-user="${u.id}" title="Модерация">⋯</button>`:''}
+      </div>
+    </div>`;
+  });
+  el.innerHTML = html;
+}
+
+/* =========================================================
+   МОДАЛКИ
+   ========================================================= */
+function openModal(html, onMount){
+  const root = $('#modalRoot');
+  root.innerHTML = `<div class="modal-overlay" data-action="modal-bg"><div class="modal">${html}</div></div>`;
+  if(onMount) onMount();
+}
+function closeModal(){ $('#modalRoot').innerHTML = ''; }
+
+/* ---------- Меню выбора статуса присутствия ---------- */
+function openPresenceMenu(){
+  const u = me();
+  const cur = presenceOf(u);
+  openModal(`
+    <h2>Изменить статус</h2>
+    <p>Выберите, как вы будете отображаться для других.</p>
+    <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:16px">
+      ${Object.entries(PRESENCE).map(([key, val]) => `
+        <button type="button" class="presence-option ${key===cur?'active':''}" data-action="set-presence" data-presence="${key}">
+          <span class="dot" style="background:${val.color}"></span>
+          <span class="lbl">
+            <div>${val.label}</div>
+            <div class="hint">${val.hint}</div>
+          </span>
+        </button>
+      `).join('')}
+    </div>
+    <div class="modal-actions">
+      <button class="btn-ghost" data-action="modal-close">Закрыть</button>
+      <button class="btn-solid" data-action="profile">Настройки профиля</button>
+    </div>
+  `);
+}
+
+/* ---------- Профиль ---------- */
+let profileSelectedColor = null;
+let profileSelectedAvatar = undefined;
+let profileSelectedFont = 'default';
+let profileSelectedPresence = 'online';
+
+function openProfileModal(){
+  const u = me();
+  const p = u.profile || {};
+  profileSelectedColor = p.avatarColor || avatarColor(u.id);
+  profileSelectedAvatar = p.avatarData || null;
+  profileSelectedFont = p.fontId || 'default';
+  profileSelectedPresence = p.presence || 'online';
+  const isNitro = nitroStatus(u).active;
+
+  openModal(`
+    <h2>Настройки профиля</h2>
+    <div class="prof-preview">
+      ${avatarHTML({ id:u.id, username:u.username, profile:{ displayName: p.displayName || u.username, avatarColor: profileSelectedColor, avatarData: profileSelectedAvatar }}, 'lg')}
+      <div style="min-width:0;flex:1">
+        <div class="pname" id="profPreviewName">${esc(displayName(u))}</div>
+        <div class="pbio" id="profPreviewBio">${esc(p.bio || 'Без описания')}</div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Отображаемое имя</label>
+      <input id="profName" type="text" placeholder="${esc(u.username)}" maxlength="30" value="${esc(p.displayName || '')}">
+    </div>
+
+    <div class="field">
+      <label>Текст статуса</label>
+      <input id="profStatus" type="text" placeholder="Чем вы занимаетесь?" maxlength="60" value="${esc(p.status || '')}">
+    </div>
+
+    <div class="field">
+      <label>О себе</label>
+      <textarea id="profBio" rows="2" placeholder="Несколько слов о вас" maxlength="120">${esc(p.bio || '')}</textarea>
+    </div>
+
+    <div class="field">
+      <label>Статус присутствия</label>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        ${Object.entries(PRESENCE).map(([key, val]) => `
+          <button type="button" class="presence-option ${key===profileSelectedPresence?'active':''}" data-action="prof-presence" data-presence="${key}">
+            <span class="dot" style="background:${val.color}"></span>
+            <span class="lbl"><div>${val.label}</div><div class="hint">${val.hint}</div></span>
+          </button>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Аватарка</label>
+      <div class="avatar-upload">
+        <input id="avatarFile" type="file" accept="image/*">
+        <label for="avatarFile" class="btn-upload">📷 Загрузить</label>
+        <span id="avatarFileLabel" style="font-size:12px;color:var(--muted);flex:1">
+          ${profileSelectedAvatar ? 'Аватарка установлена' : 'Не выбрана'}
+        </span>
+        ${profileSelectedAvatar ? `<button type="button" class="btn-sm" data-action="avatar-clear">Убрать</button>` : ''}
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Цвет аватара (если нет картинки)</label>
+      <div class="color-palette">
+        ${COLORS.map(c => `<button type="button" class="color-swatch ${c===profileSelectedColor?'sel':''}" data-action="pick-color" data-color="${c}" style="background:${c}"></button>`).join('')}
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Украшение профиля ${isNitro ? '' : '<span class="nitro-lock">'+ic('bolt',11)+' Nitro</span>'}</label>
+      <select id="profileDecoration" ${isNitro?'':'disabled'}>
+        <option value="" ${!p.decoration?'selected':''}>Без украшения</option>
+        <option value="crown" ${p.decoration==='crown'?'selected':''}>👑 Корона</option>
+        <option value="halo" ${p.decoration==='halo'?'selected':''}>😇 Нимб</option>
+        <option value="flame" ${p.decoration==='flame'?'selected':''}>🔥 Пламя</option>
+        <option value="orbit" ${p.decoration==='orbit'?'selected':''}>🪐 Орбита</option>
+        <option value="star" ${p.decoration==='star'?'selected':''}>🌟 Звезда</option>
+      </select>
+      ${isNitro?'':'<div class="nitro-lockline">Украшения доступны с Nitro. После окончания Nitro украшение скрывается, но настройка сохраняется.</div>'}
+    </div>
+
+    <div class="field">
+      <label>Баннер профиля ${isNitro ? '' : '<span class="nitro-lock">'+ic('bolt',11)+' Nitro</span>'}</label>
+      <div class="avatar-upload"><input id="bannerFile" type="file" accept="image/*" ${isNitro?'':'disabled'}>
+        <label for="bannerFile" class="btn-upload" style="${isNitro?'':'opacity:.45;pointer-events:none'}">🖼 Загрузить баннер</label>
+        <span id="bannerFileLabel" style="font-size:12px;color:var(--muted);flex:1">${p.bannerData?'Баннер установлен':'Нет баннера'}</span></div>
+      ${isNitro?'':'<div class="nitro-lockline">Баннер и анимированные изображения доступны только с Nitro в демо.</div>'}
+    </div>
+    <div class="field">
+      <label>Цвет ника ${isNitro?'':'<span class="nitro-lock">'+ic('bolt',11)+' Nitro</span>'}</label>
+      <div style="display:flex;gap:8px;align-items:center">
+        <input id="nickColor1" type="color" value="${p.nickColor1||'#ffffff'}" ${isNitro?'':'disabled'} style="width:54px;height:38px">
+        <input id="nickColor2" type="color" value="${p.nickColor2||'#5865f2'}" ${isNitro?'':'disabled'} style="width:54px;height:38px">
+        <label style="display:flex;gap:6px;align-items:center;text-transform:none"><input id="nickGradient" type="checkbox" ${p.nickGradient?'checked':''} ${isNitro?'':'disabled'}> Градиент</label>
+      </div>
+      ${isNitro?'':'<div class="nitro-lockline">Один цвет или градиент из двух цветов — Nitro.</div>'}
+    </div>
+    <div class="field">
+      <label>Шрифт ника ${isNitro ? '' : '<span class="nitro-lock">'+ic('bolt',11)+' Nitro</span>'}</label>
+      <select id="profFont" ${isNitro ? '' : 'disabled'}>
+        ${NITRO_FONTS.map(f => `<option value="${f.id}" ${f.id===profileSelectedFont?'selected':''}>${f.name}</option>`).join('')}
+      </select>
+      ${isNitro ? '' : `<div style="font-size:11px;color:var(--muted);margin-top:4px">Кастомный шрифт доступен только с Nitro</div>`}
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-ghost" data-action="modal-close">Отмена</button>
+      <button class="btn-solid" data-action="save-profile">Сохранить</button>
+    </div>
+  `, () => {
+    const nameInp = $('#profName');
+    const statusInp = $('#profStatus');
+    const bioInp = $('#profBio');
+    const fontSel = $('#profFont');
+    const update = () => {
+      const nm = nameInp.value.trim() || u.username;
+      const prev = $('#profPreview');
+      if(!prev) return;
+      if(profileSelectedAvatar){
+        prev.style.backgroundImage = `url(${profileSelectedAvatar})`;
+        prev.style.backgroundSize = 'cover';
+        prev.textContent = '';
+      } else {
+        prev.style.backgroundImage = '';
+        prev.style.background = profileSelectedColor;
+        prev.textContent = initial(nm);
+      }
+      $('#profPreviewName').textContent = nm;
+      const previewName = $('#profPreviewName');
+      if(previewName){
+        const f = fontById(fontSel ? fontSel.value : profileSelectedFont);
+        // Сбрасываем предыдущее значение при выборе «По умолчанию».
+        previewName.style.fontFamily = (nitroStatus(u).active && f.css) ? f.css : '';
+      }
+      $('#profPreviewBio').textContent = bioInp.value.trim() || 'Без описания';
+    };
+    nameInp.addEventListener('input', update);
+    bioInp.addEventListener('input', update);
+    if(fontSel) fontSel.addEventListener('change', update);
+
+    $('#avatarFile').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if(!file) return;
+      if(file.size > 400*1024){ toast('Файл слишком большой (макс 400 КБ)'); return; }
+      const reader = new FileReader();
+      reader.onload = ev => {
+        profileSelectedAvatar = ev.target.result;
+        $('#avatarFileLabel').textContent = 'Аватарка установлена';
+        update();
+      };
+      reader.readAsDataURL(file);
+    });
+    const bannerInput=$('#bannerFile');
+    if(bannerInput && !bannerInput.disabled) bannerInput.addEventListener('change',e=>{
+      const file=e.target.files[0]; if(!file) return;
+      if(file.size>900*1024) return toast('Баннер слишком большой (макс 900 КБ)');
+      const reader=new FileReader();
+      reader.onload=ev=>{ u.profile=u.profile||{}; u.profile.bannerData=ev.target.result; $('#bannerFileLabel').textContent='Баннер выбран'; };
+      reader.readAsDataURL(file);
+    });
+    update();
+  });
+}
+
+function saveProfile(){
+  const u = me();
+  const p = u.profile || {};
+  p.displayName = $('#profName').value.trim();
+  p.status = $('#profStatus').value.trim();
+  p.bio = $('#profBio').value.trim();
+  p.avatarColor = profileSelectedColor;
+  p.presence = profileSelectedPresence;
+  if(profileSelectedAvatar !== undefined) p.avatarData = profileSelectedAvatar;
+  const fontSel = $('#profFont');
+  if(fontSel && !fontSel.disabled) p.fontId = fontSel.value;
+  if(nitroStatus(u).active){ p.decoration=$('#profileDecoration')?.value||''; p.nickColor1=$('#nickColor1')?.value||'#ffffff'; p.nickColor2=$('#nickColor2')?.value||'#5865f2'; p.nickGradient=!!$('#nickGradient')?.checked; }
+  u.profile = p;
+  saveDB(); closeModal(); renderAll();
+  toast('Профиль сохранён');
+}
+
+function updateColorSwatches(){
+  document.querySelectorAll('[data-action="pick-color"]').forEach(b => {
+    b.classList.toggle('sel', b.dataset.color === profileSelectedColor);
+  });
+  const prev = $('#profPreview');
+  if(prev && !profileSelectedAvatar){ prev.style.background = profileSelectedColor; }
+}
+
+/* ---------- Nitro-модалка ---------- */
+function openNitroModal(){
+  const u = me();
+  const st = nitroStatus(u);
+
+  let bodyHTML = '';
+  if(st.active){
+    const left = st.expiresAt - now();
+    const hours = Math.floor(left / 3600000);
+    const mins = Math.floor((left % 3600000) / 60000);
+    bodyHTML = `
+      <div class="nitro-glow">${ic('bolt',40)}</div>
+      <h2>Dencord Nitro</h2>
+      <div class="nitro-timer">Активен ещё ${hours} ч. ${mins} мин.</div>
+      <p>Вы наслаждаетесь всеми преимуществами Nitro. Спасибо!</p>
+      <div class="modal-actions"><button class="btn-solid" data-action="modal-close">Отлично</button></div>`;
+  } else if(!st.trialUsed){
+    bodyHTML = `
+      <div class="nitro-glow">${ic('bolt',40)}</div>
+      <h2>Dencord Nitro</h2>
+      <p>Попробуйте премиум-возможности <b>бесплатно на 6 часов</b>. Отменить можно в любой момент.</p>
+      <div class="nitro-features">
+        <div><span class="ic">${ic('screen',22)}</span> HD-трансляция экрана</div>
+        <div><span class="ic">${ic('file',22)}</span> Файлы до 500 МБ</div>
+        <div><span class="ic">${ic('edit',22)}</span> Кастомный шрифт ника</div>
+        <div><span class="ic">${ic('star',22)}</span> Значок Nitro в чате</div>
+        <div><span class="ic">${ic('rocket',22)}</span> Бусты серверов</div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-ghost" data-action="modal-close">Позже</button>
+        <button class="btn-solid" data-action="nitro-trial">Попробовать 6 часов</button>
+      </div>`;
+  } else {
+    bodyHTML = `
+      <div class="nitro-glow">${ic('bolt',40)}</div>
+      <h2>Dencord Nitro</h2>
+      <p>Пробный период завершён. Оформите подписку, чтобы вернуть все преимущества.</p>
+      <div class="nitro-features">
+        <div><span class="ic">${ic('screen',22)}</span> HD-трансляция экрана</div>
+        <div><span class="ic">${ic('file',22)}</span> Файлы до 500 МБ</div>
+        <div><span class="ic">${ic('edit',22)}</span> Кастомный шрифт ника</div>
+        <div><span class="ic">${ic('star',22)}</span> Значок Nitro</div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-ghost" data-action="modal-close">Закрыть</button>
+        <button class="btn-solid" data-action="nitro-buy">Оформить Nitro</button>
+      </div>`;
+  }
+  openModal(`<div class="nitro-modal" style="text-align:center">${bodyHTML}</div>`);
+}
+
+/* ---------- Создание сервера ---------- */
+function openCreateServerModal(){
+  openModal(`
+    <h2>Создать сервер</h2>
+    <p>Дайте серверу имя — потом его можно будет изменить.</p>
+    <div class="field">
+      <label>Название сервера</label>
+      <input id="serverNameInput" type="text" placeholder="Мой сервер" maxlength="30">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-ghost" data-action="modal-close">Отмена</button>
+      <button class="btn-solid" data-action="confirm-create-server">Создать</button>
+    </div>
+  `, () => {
+    const inp = $('#serverNameInput');
+    inp.focus();
+    inp.addEventListener('keydown', e => {
+      if(e.key === 'Enter') document.querySelector('[data-action="confirm-create-server"]').click();
+    });
+  });
+}
+
+/* ---------- Буст-модалка ---------- */
+function openBoostModal(){
+  const srv = currentServer();
+  if(!srv) return;
+  const boosts = srv.boosts || 0;
+  const lvl = serverBoostLevel(srv);
+  const nextLvl = lvl < 3 ? lvl + 1 : null;
+  const nextTarget = nextLvl ? BOOST_THRESHOLDS[nextLvl] : BOOST_THRESHOLDS[3];
+  const prevTarget = BOOST_THRESHOLDS[lvl];
+  const progress = nextLvl ? Math.min(100, ((boosts - prevTarget) / (nextTarget - prevTarget)) * 100) : 100;
+  const remaining = nextLvl ? Math.max(0, nextTarget - boosts) : 0;
+  const alreadyBoosted = (srv.boosters || []).includes(me().id);
+
+  const perksHTML = BOOST_PERKS.map(p => {
+    const unlocked = lvl >= p.level && boosts > 0;
+    return `<div class="perk ${unlocked?'unlocked':'locked'}">
+      <span class="lvl ${p.level===0?'l0':''}">${p.level===0?'База':'Ур. '+p.level}</span>
+      <span>${p.text}</span>
+    </div>`;
+  }).join('');
+
+  openModal(`
+    <div class="boost-modal">
+      <div class="boost-head">
+        <h2>${ic('rocket',26)} Бусты сервера</h2>
+        <p style="margin-bottom:0">Помогите серверу «${esc(srv.name)}» стать лучше!</p>
+      </div>
+      <div class="boost-current">
+        <div class="boost-lvl-badge">${lvl}</div>
+        <div class="boost-count">Бустов<b>${boosts}</b></div>
+      </div>
+      <div class="boost-progress"><div class="boost-progress-bar" style="width:${progress}%"></div></div>
+      <div class="boost-next">
+        ${nextLvl ? `До уровня ${nextLvl}: ещё ${remaining} буст${remaining===1?'':'ов'}` : 'Достигнут максимальный уровень 3 🎉'}
+      </div>
+      <div class="boost-perks">${perksHTML}</div>
+      <div class="modal-actions">
+        <button class="btn-ghost" data-action="modal-close">Закрыть</button>
+        ${alreadyBoosted
+          ? `<button class="btn-solid" disabled style="opacity:.5;cursor:not-allowed">Вы уже бустили</button>`
+          : `<button class="btn-solid" data-action="boost-confirm" data-id="${srv.id}">${ic('rocket',14)} Забустить</button>`}
+      </div>
+    </div>
+  `);
+}
+
+/* ---------- Эмодзи-пикер ---------- */
+function openEmojiPicker(){
+  const root = $('#emojiPickerRoot');
+  if(root.innerHTML) { root.innerHTML = ''; return; }
+  root.innerHTML = `<div class="emoji-picker">
+    <div class="emoji-tabs">
+      <button class="emoji-tab active" data-action="emoji-tab" data-tab="emojis">Смайлы</button>
+      <button class="emoji-tab" data-action="emoji-tab" data-tab="stickers">Стикеры</button>
+    </div>
+    <div class="emoji-grid" id="emojiGrid">
+      ${EMOJIS.map(e => `<div class="emoji-cell" data-action="emoji-pick" data-emoji="${e}">${e}</div>`).join('')}
+    </div>
+  </div>`;
+}
+function renderEmojiTab(tab){
+  const grid = document.getElementById('emojiGrid');
+  if(!grid) return;
+  grid.classList.toggle('stickers', tab === 'stickers');
+  if(tab === 'stickers'){
+    grid.innerHTML = STICKERS.map(e => `<div class="emoji-cell" data-action="sticker-pick" data-emoji="${e}">${e}</div>`).join('');
+  } else {
+    grid.innerHTML = EMOJIS.map(e => `<div class="emoji-cell" data-action="emoji-pick" data-emoji="${e}">${e}</div>`).join('');
+  }
+  document.querySelectorAll('.emoji-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+}
+
+
+/* ---------- Каналы, категории, роли и права ---------- */
+const SERVER_PERMISSIONS=[['view','Просмотр каналов'],['send','Отправка сообщений'],['manageChannels','Управление каналами'],['manageRoles','Управление ролями'],['manageMessages','Управление сообщениями'],['moderateMembers','Модерация участников'],['connect','Подключение к голосу'],['mentionEveryone','Упоминать @everyone'],['administrator','Администратор']];
+function ensureServerData(s){
+  s.roles=Array.isArray(s.roles)?s.roles:[{id:'everyone',name:'@everyone',color:'#949ba4',permissions:{view:true,send:true,connect:true}}];
+  s.categories=Array.isArray(s.categories)?s.categories:[];s.channels=Array.isArray(s.channels)?s.channels:[];
+  s.members=Array.isArray(s.members)?s.members:[];s.bans=Array.isArray(s.bans)?s.bans:[];s.mutes=Array.isArray(s.mutes)?s.mutes:[];
+  if(s.ownerId&&userById(s.ownerId)&&!s.members.includes(s.ownerId))s.members.unshift(s.ownerId);
+  s.members=[...new Set(s.members.filter(id=>!!userById(id)))];
+}
+function canManageServer(s){return !!s&&(s.ownerId===me().id||isSiteAdmin()||(s.roles||[]).some(r=>r.permissions?.administrator&&(r.members||[]).includes(me().id)));}
+function openServerSettings(){const s=currentServer();if(!s)return;if(!canManageServer(s))return toast('Недостаточно прав');openModal(`<h2>Настройки сервера</h2><div class="field"><label>Название сервера</label><input id="editServerName" value="${esc(s.name)}" maxlength="30"></div><div class="field"><label>Новая категория</label><input id="newCategoryName" placeholder="Общение" maxlength="30"></div><div class="modal-actions"><button class="btn-ghost" data-action="modal-close">Отмена</button><button class="btn-solid" data-action="save-server-settings">Сохранить</button></div>`);}
+function openCreateChannel(){const s=currentServer();if(!s)return;if(!canManageServer(s))return toast('Недостаточно прав');openModal(`<h2>Создать канал</h2><div class="field"><label>Название</label><input id="newChannelName" placeholder="новый-канал" maxlength="40"></div><div class="field"><label>Тип</label><select id="newChannelType"><option value="text">Текстовый</option><option value="voice">Голосовой</option></select></div><div class="field"><label>Категория</label><select id="newChannelCategory"><option value="">Без категории</option>${(s.categories||[]).map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select></div><div class="modal-actions"><button class="btn-ghost" data-action="modal-close">Отмена</button><button class="btn-solid" data-action="save-channel">Создать</button></div>`);}
+function openRoles(){const s=currentServer();if(!s)return;ensureServerData(s);if(!canManageServer(s))return toast('Недостаточно прав');const rows=s.roles.map(r=>`<div class="role-row"><span class="role-dot" style="background:${r.color||'#949ba4'}"></span><b style="flex:1">${esc(r.name)}</b><button class="btn-sm" data-action="edit-role" data-id="${r.id}">Права</button>${r.id==='everyone'?'':`<button class="btn-sm danger" data-action="delete-role" data-id="${r.id}">Удалить</button>`}</div>`).join('');openModal(`<h2>Роли и права</h2><p>Создайте роль, задайте цвет и разрешения.</p>${rows}<div class="field"><label>Новая роль</label><input id="newRoleName" placeholder="Модератор" maxlength="30"></div><div class="modal-actions"><button class="btn-ghost" data-action="modal-close">Закрыть</button><button class="btn-solid" data-action="save-role">＋ Создать роль</button></div>`);}
+function openRoleEditor(id){const r=currentServer()?.roles?.find(x=>x.id===id);if(!r)return;const checks=SERVER_PERMISSIONS.map(([k,l])=>`<label><input type="checkbox" data-perm="${k}" ${r.permissions?.[k]?'checked':''}> ${l}</label>`).join('');openModal(`<h2>Права: ${esc(r.name)}</h2><div class="field"><label>Цвет роли</label><input id="roleColor" type="color" value="${r.color||'#949ba4'}"></div><div class="permission-grid">${checks}</div><div class="modal-actions"><button class="btn-ghost" data-action="manage-roles">Назад</button><button class="btn-solid" data-action="save-role-perms" data-id="${id}">Сохранить</button></div>`);}
+function saveRolePermissions(id){const r=currentServer()?.roles?.find(x=>x.id===id);if(!r)return;r.permissions={};document.querySelectorAll('[data-perm]').forEach(x=>r.permissions[x.dataset.perm]=x.checked);r.color=$('#roleColor').value;saveDB();openRoles();toast('Права роли сохранены');}
+function openAssignRoles(userId){
+  const s=currentServer(),u=userById(userId); if(!s||!u||!canManageServer(s))return;
+  ensureServerData(s);
+  const rows=s.roles.filter(r=>r.id!=='everyone').map(r=>`<label class="role-row"><input type="checkbox" data-assign-role="${r.id}" ${(r.members||[]).includes(userId)?'checked':''}><span class="role-dot" style="background:${r.color||'#949ba4'}"></span><b>${esc(r.name)}</b></label>`).join('')||'<p>Сначала создайте роль на сервере.</p>';
+  openModal(`<h2>Роли участника</h2><p>${esc(displayName(u))} (@${esc(u.username)})</p>${rows}<div class="modal-actions"><button class="btn-ghost" data-action="manage-roles">Назад</button><button class="btn-solid" data-action="save-user-roles" data-user="${userId}">Сохранить роли</button></div>`);
+}
+function saveUserRoles(userId){
+  const s=currentServer(); if(!s||!canManageServer(s))return;
+  s.roles.forEach(r=>{r.members=(r.members||[]).filter(id=>id!==userId);if(r.id!=='everyone'&&document.querySelector(`[data-assign-role="${r.id}"]`)?.checked)r.members.push(userId);});
+  saveDB();closeModal();renderAll();toast('Роли участника обновлены');
+}
+
+function openServerInvite(){
+  const s=currentServer();if(!s)return;if(!canManageServer(s))return toast('Недостаточно прав');
+  ensureServerData(s);
+  const candidates=db.users.filter(u=>!u.isBot&&!s.members.includes(u.id)&&!activeServerBan(s,u.id));
+  const banned=(s.bans||[]).map(b=>({ban:b,user:userById(b.userId)})).filter(x=>x.user&&activeServerBan(s,x.user.id));
+  const rows=candidates.map(u=>`<div class="role-row"><span class="role-dot" style="background:${u.profile?.avatarColor||'#5865f2'}"></span><b style="flex:1">${esc(displayName(u))} <small style="color:var(--muted)">@${esc(u.username)}</small></b><button class="btn-sm primary" data-action="server-invite-add" data-id="${u.id}">Добавить</button></div>`).join('');
+  const bannedRows=banned.map(x=>`<div class="role-row"><b style="flex:1">${esc(displayName(x.user))} <small style="color:var(--muted)">@${esc(x.user.username)}</small></b><button class="btn-sm green" data-action="server-unban" data-id="${x.user.id}">Снять бан</button></div>`).join('');
+  openModal(`<h2>Пригласить участников</h2><p>Здесь показаны аккаунты, зарегистрированные в этой же локальной демоверсии. Добавьте человека, чтобы он появился в списке участников сервера.</p><div>${rows||'<div class="member-empty">Нет доступных аккаунтов для приглашения. Создайте ещё один аккаунт в этой же демоверсии или снимите бан с участника ниже.</div>'}</div>${bannedRows?`<h4 style="margin:16px 0 8px;color:var(--muted);font-size:12px">ЗАБЛОКИРОВАННЫЕ НА СЕРВЕРЕ</h4>${bannedRows}`:''}<div class="modal-actions"><button class="btn-solid" data-action="modal-close">Закрыть</button></div>`);
+}
+function addServerMember(userId){
+  const s=currentServer(),u=userById(userId);if(!s||!u||!canManageServer(s))return;
+  ensureServerData(s);
+  if(activeServerBan(s,userId))return toast('Сначала снимите бан с этого участника');
+  if(!s.members.includes(userId))s.members.push(userId);
+  saveDB();renderAll();openServerInvite();toast(`${displayName(u)} добавлен на сервер`);
+}
+function removeMemberFromServer(s,userId){
+  s.members=(s.members||[]).filter(id=>id!==userId);
+  (s.roles||[]).forEach(r=>r.members=(r.members||[]).filter(id=>id!==userId));
+  s.boosters=(s.boosters||[]).filter(id=>id!==userId);
+  s.mutes=(s.mutes||[]).filter(x=>x.userId!==userId);
+}
+function activeServerBan(s,userId){
+  if(!s)return null;s.bans=Array.isArray(s.bans)?s.bans:[];
+  const b=s.bans.find(x=>x.userId===userId);if(!b)return null;
+  if(b.permanent||!b.expiresAt||Number(b.expiresAt)>now())return b;
+  s.bans=s.bans.filter(x=>x!==b);saveDB();return null;
+}
+function activeServerMute(s,userId){
+  if(!s)return null;s.mutes=Array.isArray(s.mutes)?s.mutes:[];
+  const m=s.mutes.find(x=>x.userId===userId);if(!m)return null;
+  if(m.permanent||!m.expiresAt||Number(m.expiresAt)>now())return m;
+  s.mutes=s.mutes.filter(x=>x!==m);saveDB();return null;
+}
+function canModerateServer(s){
+  return !!s&&(s.ownerId===me().id||isSiteAdmin()||(s.roles||[]).some(r=>(r.permissions?.administrator||r.permissions?.moderateMembers)&&(r.members||[]).includes(me().id)));
+}
+function openMemberManageModal(userId){
+  const s=currentServer(),u=userById(userId);if(!s||!u||!canModerateServer(s))return toast('Недостаточно прав');
+  if(u.id===me().id||u.id===s.ownerId)return toast('Нельзя модерировать себя или владельца сервера');
+  const ban=activeServerBan(s,userId),mute=activeServerMute(s,userId);
+  const status=ban?`Заблокирован ${ban.permanent?'навсегда':'до '+new Date(ban.expiresAt).toLocaleString('ru-RU')}`:mute?`Заглушён ${mute.permanent?'навсегда':'до '+new Date(mute.expiresAt).toLocaleString('ru-RU')}`:'Ограничений нет';
+  const units='<option value="seconds">Секунд</option><option value="minutes">Минут</option><option value="hours" selected>Часов</option><option value="days">Дней</option><option value="weeks">Недель</option><option value="months">Месяцев</option><option value="years">Лет</option><option value="permanent">Навсегда</option>';
+  openModal(`<h2>Модерация участника</h2><p><b>${esc(displayName(u))}</b> · @${esc(u.username)}<br><span style="color:var(--muted)">${status}</span></p>
+    ${canManageServer(s)?`<div class="field"><button class="btn-sm primary" data-action="assign-roles" data-user="${u.id}">♟ Выдать или забрать роли</button></div>`:''}
+    <div class="admin-control"><h4>🔇 ${mute?'Управление мутом':'Замутить на сервере'}</h4>${mute?`<p class="admin-note">${mute.permanent?'Бессрочно':`До ${new Date(mute.expiresAt).toLocaleString('ru-RU')}`}</p><button class="btn-sm green" data-action="server-unmute" data-id="${u.id}">Снять мут</button>`:`<div class="admin-control-line"><input id="server-mute-amount-${u.id}" type="number" min="0.001" step="any" value="10"><select id="server-mute-unit-${u.id}">${units}</select></div><input id="server-mute-reason-${u.id}" type="text" maxlength="120" placeholder="Причина (необязательно)"><button class="btn-sm danger" style="margin-top:8px" data-action="server-mute" data-id="${u.id}">Выдать мут</button>`}</div>
+    <div class="admin-control" style="margin-top:10px"><h4>⛔ ${ban?'Блокировка на сервере':'Заблокировать на сервере'}</h4>${ban?`<p class="admin-note">${ban.permanent?'Навсегда':`До ${new Date(ban.expiresAt).toLocaleString('ru-RU')}`} ${ban.reason?'· '+esc(ban.reason):''}</p><button class="btn-sm green" data-action="server-unban" data-id="${u.id}">Снять бан</button>`:`<div class="admin-control-line"><input id="server-ban-amount-${u.id}" type="number" min="0.001" step="any" value="1"><select id="server-ban-unit-${u.id}">${units}</select></div><input id="server-ban-reason-${u.id}" type="text" maxlength="120" placeholder="Причина (необязательно)"><button class="btn-sm danger" style="margin-top:8px" data-action="server-ban" data-id="${u.id}">Заблокировать</button>`}</div>
+    <div class="admin-control" style="margin-top:10px"><h4>👢 Удалить с сервера</h4><p class="admin-note">Кик удалит участника с этого сервера. Его аккаунт и личные сообщения останутся.</p><button class="btn-sm danger" data-action="server-kick" data-id="${u.id}">Кикнуть</button></div>
+    <div class="modal-actions"><button class="btn-ghost" data-action="modal-close">Закрыть</button></div>`);
+}
+function serverMuteMember(userId){
+  const s=currentServer(),u=userById(userId);if(!s||!u||!canModerateServer(s))return;
+  if(u.id===me().id||u.id===s.ownerId)return toast('Нельзя заглушить себя или владельца сервера');
+  const d=readAdminDuration('server-mute',userId);if(!d)return toast('Укажите корректный срок мута');
+  const reason=(document.getElementById(`server-mute-reason-${userId}`)?.value||'').trim();
+  s.mutes=Array.isArray(s.mutes)?s.mutes:[];s.mutes=s.mutes.filter(x=>x.userId!==userId);
+  s.mutes.push({userId,permanent:d.permanent,expiresAt:d.permanent?0:now()+d.ms,reason,by:me().id,createdAt:now()});
+  saveDB();openMemberManageModal(userId);renderMembers();toast('Мут выдан на этом сервере');
+}
+function serverUnmuteMember(userId){const s=currentServer();if(!s||!canModerateServer(s))return;s.mutes=(s.mutes||[]).filter(x=>x.userId!==userId);saveDB();openMemberManageModal(userId);renderMembers();toast('Мут снят');}
+function serverBanMember(userId){
+  const s=currentServer(),u=userById(userId);if(!s||!u||!canModerateServer(s))return;
+  if(u.id===me().id||u.id===s.ownerId)return toast('Нельзя заблокировать себя или владельца сервера');
+  const d=readAdminDuration('server-ban',userId);if(!d)return toast('Укажите корректный срок блокировки');
+  const reason=(document.getElementById(`server-ban-reason-${userId}`)?.value||'').trim();
+  s.bans=Array.isArray(s.bans)?s.bans:[];s.bans=s.bans.filter(x=>x.userId!==userId);
+  s.bans.push({userId,permanent:d.permanent,expiresAt:d.permanent?0:now()+d.ms,reason,by:me().id,createdAt:now()});
+  removeMemberFromServer(s,userId);saveDB();closeModal();renderAll();toast('Участник заблокирован на этом сервере');
+}
+function serverUnbanMember(userId){const s=currentServer();if(!s||!canModerateServer(s))return;s.bans=(s.bans||[]).filter(x=>x.userId!==userId);saveDB();if($('#modalRoot').innerHTML.includes('Пригласить участников'))openServerInvite();else openMemberManageModal(userId);renderAll();toast('Бан на сервере снят');}
+function serverKickMember(userId){
+  const s=currentServer(),u=userById(userId);if(!s||!u||!canModerateServer(s))return;
+  if(u.id===me().id||u.id===s.ownerId)return toast('Нельзя кикнуть себя или владельца сервера');
+  if(!confirm(`Кикнуть ${displayName(u)} с сервера «${s.name}»?`))return;
+  removeMemberFromServer(s,userId);saveDB();closeModal();renderAll();toast('Участник удалён с сервера');
+}
+function ensureSiteAdminState(){
+  db.siteAdminIds=Array.isArray(db.siteAdminIds)?db.siteAdminIds:[];
+  // Первый вход существующего аккаунта Musiciant закрепляет его как главного владельца.
+  const current=me();
+  if(current && current.username.toLowerCase()==='musiciant' && !db.siteAdminOwnerId){
+    db.siteAdminOwnerId=current.id;
+    if(!db.siteAdminIds.includes(current.id))db.siteAdminIds.push(current.id);
+    saveDB();
+  }
+  if(db.siteAdminOwnerId && !db.siteAdminIds.includes(db.siteAdminOwnerId))db.siteAdminIds.push(db.siteAdminOwnerId);
+}
+function isRootSiteAdmin(){return !!me() && !!db.siteAdminOwnerId && db.siteAdminOwnerId===me().id;}
+function isSiteAdmin(){return !!me() && ((db.siteAdminIds||[]).includes(me().id) || db.siteAdminOwnerId===me().id);}
+function isSiteAdminUser(user){return !!user && ((db.siteAdminIds||[]).includes(user.id) || db.siteAdminOwnerId===user.id);}
+function activeBan(user){
+  const b=user&&user.ban; if(!b)return null;
+  if(b.permanent || !b.expiresAt || Number(b.expiresAt)>now())return b;
+  user.ban=null; saveDB(); return null;
+}
+function banMessage(user){
+  const b=activeBan(user); if(!b)return '';
+  const until=b.permanent?'навсегда':new Date(b.expiresAt).toLocaleString('ru-RU');
+  return `Аккаунт заблокирован ${until}.${b.reason?' Причина: '+b.reason:''}`;
+}
+const ADMIN_TIME_UNITS={seconds:1000,minutes:60000,hours:3600000,days:DAY,weeks:7*DAY,months:30*DAY,years:365*DAY};
+function readAdminDuration(prefix,id){
+  const amount=Number(document.getElementById(`${prefix}-amount-${id}`)?.value);
+  const unit=document.getElementById(`${prefix}-unit-${id}`)?.value;
+  if(unit==='permanent')return {permanent:true,ms:0};
+  if(!Number.isFinite(amount)||amount<=0)return null;
+  const ms=Math.min(8.64e15-now(),Math.max(1000,Math.ceil(amount*ADMIN_TIME_UNITS[unit])));
+  if(!Number.isFinite(ms)||ms<=0)return null;
+  return {permanent:false,ms};
+}
+function openPublicProfile(userId){
+  const u=userById(userId); if(!u)return toast('Пользователь не найден');
+  const p=u.profile||{}, nitro=nitroStatus(u), banner=nitro.active&&p.bannerData;
+  const srv=state.view==='server'?currentServer():null;
+  const roles=srv?(srv.roles||[]).filter(r=>r.id!=='everyone'&&(r.members||[]).includes(u.id)):[];
+  const roleHTML=roles.length?roles.map(r=>`<span class="public-profile-role" style="border-color:${esc(r.color||'#555')}">${esc(r.name)}</span>`).join(''):'<span class="public-profile-role">Нет ролей на этом сервере</span>';
+  const ban=activeBan(u);
+  openModal(`<div class="public-profile">
+    <div class="public-profile-banner ${banner?'':'empty'}" ${banner?`style="background-image:url('${esc(p.bannerData)}')"`:''}></div>
+    <div class="public-profile-content"><div class="public-profile-top">${avatarHTML(u,'lg')}<div class="public-profile-names"><div class="pname" ${nameStyle(u)}>${esc(displayName(u))}${badgesHTML(u)}</div><div class="public-profile-handle">@${esc(u.username)}</div></div></div>
+    <div class="public-profile-meta"><span>${esc(userStatus(u))}</span>${nitro.active?'<span>⚡ Nitro</span>':''}${isSiteAdminUser(u)?'<span>🛡 Администратор</span>':''}${ban?'<span>⛔ Заблокирован</span>':''}</div>
+    <div class="public-profile-bio">${esc(userBio(u)||'Пользователь пока ничего не рассказал о себе.')}</div>
+    ${srv?`<h4 style="font-size:12px;color:var(--muted);margin:10px 0 7px">РОЛИ НА СЕРВЕРЕ</h4><div class="public-profile-roles">${roleHTML}</div>`:''}
+    <div class="admin-public-actions"><button class="btn-ghost" data-action="modal-close">Закрыть</button>${u.id===me().id?`<button class="btn-solid" data-action="edit-own-profile">Изменить профиль</button>`:`<button class="btn-solid" data-action="open-dm" data-id="${u.id}">Написать</button>`}</div></div></div>`);
+}
+function openAdminPanel(){
+  if(!isSiteAdmin())return toast('Нет доступа');
+  const users=db.users.filter(u=>!u.isBot);
+  const rootAdmin=isRootSiteAdmin();
+  const adminCount=users.filter(isSiteAdminUser).length;
+  const bannedCount=users.filter(u=>!!activeBan(u)).length;
+  const rows=users.map(u=>{
+    const n=nitroStatus(u), ban=activeBan(u), admin=isSiteAdminUser(u), isRoot=u.id===db.siteAdminOwnerId;
+    const nitroStatusText=n.active?(n.permanent?'Nitro навсегда':`Nitro до ${new Date(n.expiresAt).toLocaleString('ru-RU')}`):'Nitro не активен';
+    const adminControl=rootAdmin&&!isRoot?`<button class="btn-sm ${admin?'danger':'primary'}" data-action="admin-toggle-site-admin" data-id="${u.id}">${admin?'Забрать админку':'Выдать админку'}</button>`:(isRoot?'<span class="admin-tag root">Главный админ</span>':(admin?'<span class="admin-tag mod">Администратор</span>':''));
+    const protectedUser=isRoot||admin;
+    const banControl=ban?`<div class="admin-control"><h4>⛔ Блокировка</h4><div class="admin-note">${ban.permanent?'Заблокирован навсегда':`До ${new Date(ban.expiresAt).toLocaleString('ru-RU')}`} ${ban.reason?'· '+esc(ban.reason):''}</div><button class="btn-sm green" style="margin-top:8px" data-action="admin-unban" data-id="${u.id}">Разблокировать</button></div>`: (protectedUser?`<div class="admin-control"><h4>⛔ Блокировка</h4><div class="admin-note">Нельзя заблокировать администратора. Сначала заберите админ-доступ.</div></div>`:`<div class="admin-control"><h4>⛔ Заблокировать аккаунт</h4><div class="admin-control-line"><input id="ban-amount-${u.id}" type="number" min="1" step="any" value="1"><select id="ban-unit-${u.id}"><option value="permanent">Навсегда</option><option value="seconds">Секунд</option><option value="minutes">Минут</option><option value="hours">Часов</option><option value="days" selected>Дней</option><option value="weeks">Недель</option><option value="months">Месяцев</option><option value="years">Лет</option></select><button class="btn-sm danger" data-action="admin-ban" data-id="${u.id}">Бан</button></div><input id="ban-reason-${u.id}" type="text" maxlength="120" placeholder="Причина блокировки (необязательно)"></div>`);
+    return `<div class="admin-user-card"><div class="admin-user-head">${avatarHTML(u,'sm')}<div class="admin-user-name"><b>${esc(displayName(u))}</b><div class="admin-user-sub">@${esc(u.username)} · ${esc(nitroStatusText)}</div></div><button class="btn-sm" data-action="view-profile" data-id="${u.id}">Профиль</button>${adminControl}</div><div class="admin-controls"><div class="admin-control"><h4>⚡ Выдать Nitro</h4><div class="admin-control-line"><input id="nitro-amount-${u.id}" type="number" min="1" step="any" value="1"><select id="nitro-unit-${u.id}"><option value="seconds" selected>Секунд</option><option value="minutes">Минут</option><option value="hours">Часов</option><option value="days">Дней</option><option value="weeks">Недель</option><option value="months">Месяцев</option><option value="years">Лет</option><option value="permanent">Навсегда</option></select><button class="btn-sm primary" data-action="admin-grant-nitro" data-id="${u.id}">Выдать</button></div><div class="admin-note">Можно указать даже 1 секунду или бессрочно.</div>${n.active?`<button class="btn-sm danger" style="margin-top:8px" data-action="admin-revoke-nitro" data-id="${u.id}">Забрать Nitro</button>`:''}</div>${banControl}</div></div>`;
+  }).join('');
+  openModal(`<div class="admin-modal"><h2>🛡 Админ-панель Dencord</h2><p>Главный владелец: <b>Musiciant</b>. Главный владелец может выдавать админ-доступ. Администраторы могут управлять Nitro и блокировками обычных аккаунтов.</p><div class="admin-summary"><div class="admin-stat">Пользователей: <b>${users.length}</b></div><div class="admin-stat">Администраторов: <b>${adminCount}</b></div><div class="admin-stat">Заблокировано: <b>${bannedCount}</b></div></div><div class="admin-users">${rows||'<p>Пользователей пока нет.</p>'}</div><div class="modal-actions"><button class="btn-solid" data-action="modal-close">Закрыть</button></div></div>`);
+}
+function adminToggleSiteAdmin(id){
+  if(!isRootSiteAdmin())return toast('Только главный владелец может выдавать админ-доступ');
+  const u=userById(id);if(!u||u.isBot||u.id===db.siteAdminOwnerId)return;
+  db.siteAdminIds=Array.isArray(db.siteAdminIds)?db.siteAdminIds:[];
+  if(db.siteAdminIds.includes(id))db.siteAdminIds=db.siteAdminIds.filter(x=>x!==id);else db.siteAdminIds.push(id);
+  saveDB();openAdminPanel();toast(db.siteAdminIds.includes(id)?'Админ-доступ выдан':'Админ-доступ забран');
+}
+function adminGrantNitro(id){
+  if(!isSiteAdmin())return toast('Нет доступа');const u=userById(id);if(!u||u.isBot)return;
+  const d=readAdminDuration('nitro',id);if(!d)return toast('Укажи корректную длительность Nitro');
+  u.nitro=d.permanent?{trialUsed:true,expiresAt:0,permanent:true,plan:'Nitro Admin'}:{trialUsed:true,expiresAt:now()+d.ms,permanent:false,plan:'Nitro Admin'};
+  saveDB();openAdminPanel();renderAll();toast(d.permanent?'Nitro выдан навсегда':'Nitro выдан на указанный срок');
+}
+function adminRevokeNitro(id){if(!isSiteAdmin())return toast('Нет доступа');const u=userById(id);if(!u||u.isBot)return;u.nitro={trialUsed:true,expiresAt:0,permanent:false,plan:null};saveDB();openAdminPanel();renderAll();toast('Nitro забран');}
+function adminBan(id){
+  if(!isSiteAdmin())return toast('Нет доступа');const u=userById(id);if(!u||u.isBot)return;
+  if(isSiteAdminUser(u))return toast('Нельзя заблокировать администратора. Сначала забери у него админ-доступ.');
+  const d=readAdminDuration('ban',id);if(!d)return toast('Укажи корректный срок блокировки');
+  const reason=(document.getElementById(`ban-reason-${id}`)?.value||'').trim();
+  u.ban={permanent:d.permanent,expiresAt:d.permanent?0:now()+d.ms,reason,by:me().id,createdAt:now()};
+  saveDB();openAdminPanel();renderAll();toast(d.permanent?'Аккаунт заблокирован навсегда':'Аккаунт заблокирован на указанный срок');
+}
+function adminUnban(id){if(!isSiteAdmin())return toast('Нет доступа');const u=userById(id);if(!u||u.isBot)return;u.ban=null;saveDB();openAdminPanel();renderAll();toast('Блокировка снята');}
+
+
+/* =========================================================
+   ДЕЙСТВИЯ
+   ========================================================= */
+function createServer(name){
+  name = name.trim();
+  if(!name) return toast('Введите название');
+  const srv = {
+    id: uid(), name, ownerId: me().id, members: [me().id],
+    boosts: 0, boosters: [], roles:[{id:'everyone',name:'@everyone',color:'#949ba4',permissions:{view:true,send:true,connect:true}}], categories:[],
+    channels: [
+      { id: uid(), name:'общий', type:'text' },
+      { id: uid(), name:'флуд',   type:'text' },
+      { id: uid(), name:'Голосовой', type:'voice' }
+    ]
+  };
+  db.servers.push(srv); saveDB(); closeModal();
+  state.view = 'server'; state.serverId = srv.id; state.channelId = srv.channels[0].id; state.dmId = null;
+  renderAll();
+  toast(`Сервер «${name}» создан!`);
+}
+
+function canSendToCurrentChannel(){
+  if(state.view!=='server')return true;
+  const s=currentServer();if(!s)return false;
+  ensureServerData(s);
+  if(activeServerBan(s,me().id)||!s.members.includes(me().id)){toast('У вас нет доступа к этому серверу');state.view='home';state.serverId=null;state.channelId=null;renderAll();return false;}
+  const mute=activeServerMute(s,me().id);
+  if(mute){toast(`Вы заглушены на этом сервере${mute.permanent?'':` до ${new Date(mute.expiresAt).toLocaleString('ru-RU')}`}${mute.reason?`. Причина: ${mute.reason}`:''}`);return false;}
+  return true;
+}
+function sendMessage(){
+  const input = $('#msgInput');
+  const text = input.value.trim();
+  if(!text) return;
+  const cid = activeChannelId();
+  if(!cid||!canSendToCurrentChannel()) return;
+  db.messages.push({ id: uid(), channelId: cid, authorId: me().id, text, ts: now() });
+  saveDB(); input.value = ''; renderMessages();
+  $('#emojiPickerRoot').innerHTML = '';
+
+  if(state.view === 'home' && state.dmId){
+    const dm = db.dms.find(d => d.id === state.dmId);
+    const other = userById(dm.users.find(x => x !== me().id));
+    if(other && other.id !== me().id){
+      setTimeout(() => {
+        let reply;
+        if(other.isBot){
+          reply = 'Спасибо за сообщение! Я всего лишь демо-бот, но рад помочь. 😊 Если нужен Nitro — жми ⚡ слева.';
+        } else {
+          const replies = ['Привет! 👋', 'Ага, понял', 'Интересно!', 'Ок, договорились 👍', 'Ха-ха, точно 😄'];
+          reply = replies[Math.floor(Math.random()*replies.length)];
+        }
+        db.messages.push({ id: uid(), channelId: state.dmId, authorId: other.id, text: reply, ts: now() });
+        saveDB();
+        if(activeChannelId() === state.dmId) renderMessages();
+      }, 1200);
+    }
+  }
+}
+
+function sendSticker(emoji){
+  const cid = activeChannelId();
+  if(!cid||!canSendToCurrentChannel()) return;
+  db.messages.push({ id: uid(), channelId: cid, authorId: me().id, text: emoji, type:'sticker', ts: now() });
+  saveDB(); renderMessages();
+  $('#emojiPickerRoot').innerHTML = '';
+}
+
+/* =========================================================
+   ЗВОНКИ
+   ========================================================= */
+let call = null;
+
+async function startCall(name, opts = {}){
+  if(call) endCall();
+  call = { name, startedAt: now(), muted: false, camOn: false, stream: null, timer: null, opts, sharing: false, screenStream: null };
+  renderCallOverlay();
+  updateCallTimer();
+  try{
+    call.stream = await navigator.mediaDevices.getUserMedia({ audio:true, video:true });
+    call.camOn = true;
+    const v = document.getElementById('callVideo');
+    if(v){ v.srcObject = call.stream; v.play().catch(()=>{}); }
+    updateCallButtons();
+  }catch(e){}
+  call.timer = setInterval(updateCallTimer, 500);
+}
+function updateCallTimer(){
+  if(!call) return;
+  const el = document.getElementById('callTimer');
+  if(!el) return;
+  const s = Math.floor((now() - call.startedAt) / 1000);
+  el.textContent = `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+}
+function renderCallOverlay(){
+  const root = $('#callRoot');
+  const myName = displayName(me());
+  root.innerHTML = `<div class="call-overlay">
+    <div class="call-top">
+      <div class="call-title">${esc(call.name)}<small id="callTimer">00:00 · соединение...</small></div>
+    </div>
+    <div class="call-stage" id="callStage">
+      <div class="call-tile" id="myTile">
+        <video id="callVideo" autoplay playsinline muted></video>
+        ${avatarHTML(me(), 'lg')}
+        <div class="nm">${esc(myName)} (вы)</div>
+      </div>
+      <div class="call-tile">
+        ${avatarHTML({ id:call.name, username:call.name, profile:{} }, 'lg')}
+        <div class="nm">${esc(call.name)}</div>
+      </div>
+    </div>
+    <div class="call-controls">
+      <button class="call-btn" id="btnMute" data-action="call-mute" title="Микрофон">${ic('mic',22)}</button>
+      <button class="call-btn" id="btnCam" data-action="call-cam" title="Камера">${ic('camera',22)}</button>
+      <button class="call-btn" id="btnScreen" data-action="call-screen" title="Демонстрация экрана">${ic('screen',22)}</button>
+      <button class="call-btn end" data-action="call-end" title="Завершить">${ic('phoneOff',22)}</button>
+    </div>
+  </div>`;
+}
+function updateCallButtons(){
+  if(!call) return;
+  const m = document.getElementById('btnMute');
+  const c = document.getElementById('btnCam');
+  const s = document.getElementById('btnScreen');
+  if(m){ m.classList.toggle('off', call.muted); m.innerHTML = ic(call.muted ? 'micOff' : 'mic', 22); }
+  if(c){ c.classList.toggle('off', !call.camOn); c.innerHTML = ic(call.camOn ? 'camera' : 'cameraOff', 22); }
+  if(s){ s.classList.toggle('active', call.sharing); }
+}
+function toggleMute(){
+  if(!call) return;
+  call.muted = !call.muted;
+  if(call.stream) call.stream.getAudioTracks().forEach(t => t.enabled = !call.muted);
+  updateCallButtons();
+  toast(call.muted ? 'Микрофон выключен' : 'Микрофон включён');
+}
+function toggleCam(){
+  if(!call) return;
+  call.camOn = !call.camOn;
+  if(call.stream) call.stream.getVideoTracks().forEach(t => t.enabled = call.camOn);
+  const v = document.getElementById('callVideo');
+  if(v) v.style.display = call.camOn ? 'block' : 'none';
+  updateCallButtons();
+  toast(call.camOn ? 'Камера включена' : 'Камера выключена');
+}
+async function toggleScreenShare(){
+  if(!call) return;
+  if(call.sharing){
+    if(call.screenStream){ call.screenStream.getTracks().forEach(t => t.stop()); call.screenStream = null; }
+    call.sharing = false; removeScreenTile(); updateCallButtons();
+    return toast('Демонстрация остановлена');
+  }
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) return toast('Демонстрация экрана не поддерживается браузером');
+  try{
+    call.screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
+    call.sharing = true; addScreenTile(); updateCallButtons();
+    toast('Демонстрация экрана начата');
+    const track = call.screenStream.getVideoTracks()[0];
+    if(track) track.onended = () => {
+      if(call && call.sharing){
+        call.sharing = false;
+        if(call.screenStream){ call.screenStream.getTracks().forEach(t => t.stop()); call.screenStream = null; }
+        removeScreenTile(); updateCallButtons();
+      }
+    };
+  }catch(e){ toast('Не удалось начать демонстрацию'); }
+}
+function addScreenTile(){
+  if(!call || !call.screenStream) return;
+  const stage = document.getElementById('callStage');
+  if(!stage) return;
+  const existing = document.getElementById('screenTile');
+  if(existing) existing.remove();
+  const tile = document.createElement('div');
+  tile.className = 'call-tile screen'; tile.id = 'screenTile';
+  tile.innerHTML = `<video id="screenVideo" autoplay playsinline></video><div class="nm">Демонстрация экрана</div>`;
+  stage.appendChild(tile);
+  const video = tile.querySelector('video');
+  video.srcObject = call.screenStream; video.play().catch(()=>{});
+}
+function removeScreenTile(){ const t = document.getElementById('screenTile'); if(t) t.remove(); }
+function endCall(){
+  if(!call) return;
+  clearInterval(call.timer);
+  if(call.stream) call.stream.getTracks().forEach(t => t.stop());
+  if(call.screenStream) call.screenStream.getTracks().forEach(t => t.stop());
+  call = null; $('#callRoot').innerHTML = '';
+}
+
+/* =========================================================
+   АВТОРИЗАЦИЯ
+   ========================================================= */
+let authMode = 'login';
+function switchAuthTab(mode){
+  authMode = mode;
+  document.querySelectorAll('.auth-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === mode));
+  $('#authPass2Wrap').classList.toggle('hidden', mode !== 'register');
+  $('#authEmailWrap').classList.toggle('hidden', mode !== 'register');
+  $('#authSubmit').textContent = mode === 'register' ? 'Создать аккаунт' : 'Войти';
+  $('#authError').textContent = '';
+}
+function handleAuth(e){
+  e.preventDefault();
+  const username = $('#authUser').value.trim();
+  const pass = $('#authPass').value;
+  const pass2 = $('#authPass2').value;
+  const email = ($('#authEmail').value || '').trim().toLowerCase();
+  const err = $('#authError');
+  err.textContent = '';
+
+  if(authMode === 'register'){
+    if(username.length < 2) return err.textContent = 'Имя должно быть не короче 2 символов';
+    if(pass.length < 4)     return err.textContent = 'Пароль должен быть не короче 4 символов';
+    if(pass !== pass2)      return err.textContent = 'Пароли не совпадают';
+    if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return err.textContent = 'Некорректный email';
+    if(db.users.some(u => u.username.toLowerCase() === username.toLowerCase())) return err.textContent = 'Это имя уже занято';
+    if(email && db.users.some(u => u.email === email)) return err.textContent = 'Этот email уже используется';
+
+    const user = { id: uid(), username, password: pass, email: email || null,
+      nitro: { trialUsed:false, expiresAt:0, plan:null }, profile:{ presence:'online' } };
+    db.users.push(user); saveDB();
+    session = { userId: user.id }; saveSession();
+    enterApp(); sendBotWelcome(user.id);
+    setTimeout(() => openNitroModal(), 900);
+    toast(`Добро пожаловать, ${username}!`);
+  } else {
+    const user = db.users.find(u =>
+      (u.username.toLowerCase() === username.toLowerCase() || (u.email && u.email === username.toLowerCase()))
+      && u.password === pass);
+    if(!user) return err.textContent = 'Неверное имя/email или пароль';
+    const blocked=banMessage(user); if(blocked) return err.textContent=blocked;
+    session = { userId: user.id }; saveSession();
+    enterApp();
+    toast(`С возвращением, ${displayName(user)}!`);
+  }
+}
+function openGmailModal(){
+  openModal(`
+    <h2>Вход через Gmail</h2>
+    <p>Введите ваш Gmail-адрес. Мы создадим аккаунт, если его ещё нет.</p>
+    <div class="field">
+      <label>Gmail</label>
+      <input id="gmailInput" type="email" placeholder="you@gmail.com">
+    </div>
+    <div class="modal-actions">
+      <button class="btn-ghost" data-action="modal-close">Отмена</button>
+      <button class="btn-solid" data-action="gmail-confirm">Продолжить</button>
+    </div>
+  `, () => {
+    const inp = $('#gmailInput'); inp.focus();
+    inp.addEventListener('keydown', e => { if(e.key === 'Enter') document.querySelector('[data-action="gmail-confirm"]').click(); });
+  });
+}
+function gmailConfirm(){
+  const email = $('#gmailInput').value.trim().toLowerCase();
+  if(!/^[^\s@]+@gmail\.com$/.test(email)) return toast('Введите корректный Gmail (…@gmail.com)');
+  let user = db.users.find(u => u.email === email);
+  let isNew = false;
+  if(!user){
+    isNew = true;
+    const uname = email.split('@')[0];
+    let finalName = uname, counter = 1;
+    while(db.users.some(u => u.username.toLowerCase() === finalName.toLowerCase())) finalName = uname + counter++;
+    user = { id: uid(), username: finalName, email, password: uid(),
+      nitro: { trialUsed:false, expiresAt:0, plan:null }, profile:{ presence:'online' } };
+    db.users.push(user); saveDB();
+  }
+  const blocked=banMessage(user); if(blocked){closeModal();return toast(blocked);}
+  session = { userId: user.id }; saveSession();
+  closeModal(); enterApp();
+  if(isNew){
+    sendBotWelcome(user.id);
+    setTimeout(() => openNitroModal(), 900);
+    toast(`Аккаунт создан! Добро пожаловать, ${displayName(user)}!`);
+  } else toast(`С возвращением, ${displayName(user)}!`);
+}
+function logout(){
+  session = null; saveSession(); endCall();
+  $('#appScreen').classList.add('hidden');
+  $('#authScreen').classList.remove('hidden');
+  $('#authForm').reset();
+  $('#authError').textContent = '';
+  switchAuthTab('login');
+}
+function resetDemo(){
+  if(!confirm('Сбросить все демо-данные? Все пользователи, серверы и сообщения будут удалены.')) return;
+  localStorage.removeItem(DB_KEY); localStorage.removeItem(SESSION_KEY);
+  location.reload();
+}
+function enterApp(){
+  if(!me()){session=null;saveSession();$('#authScreen').classList.remove('hidden');return;}
+  const blocked=banMessage(me());
+  if(blocked){session=null;saveSession();$('#appScreen').classList.add('hidden');$('#authScreen').classList.remove('hidden');$('#authError').textContent=blocked;return;}
+  ensureSiteAdminState();
+  $('#authScreen').classList.add('hidden');
+  $('#appScreen').classList.remove('hidden');
+  state.view = 'home'; state.serverId = null; state.channelId = null; state.dmId = null; state.friendsTab = 'all';
+  renderAll();
+}
+
+/* =========================================================
+   ОБРАБОТЧИКИ
+   ========================================================= */
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-action]');
+  if(!el) return;
+  const action = el.dataset.action;
+
+  switch(action){
+    case 'modal-bg': if(e.target === el) closeModal(); break;
+    case 'modal-close': closeModal(); break;
+
+    case 'home':
+      state.view = 'home'; state.dmId = null; state.serverId = null; renderAll(); break;
+
+    case 'server': {
+      state.view = 'server'; state.serverId = el.dataset.id; state.dmId = null;
+      const srv = db.servers.find(s => s.id === state.serverId);
+      if(srv){
+        const textCh = srv.channels.find(c => c.type === 'text');
+        state.channelId = textCh ? textCh.id : srv.channels[0].id;
+      }
+      renderAll(); break;
+    }
+
+    case 'channel': state.channelId = el.dataset.id; renderAll(); break;
+
+    case 'voice': {
+      const srv = currentServer();
+      startCall(el.dataset.name, { serverId: srv ? srv.id : null }); break;
+    }
+
+    case 'dm': state.view = 'home'; state.dmId = el.dataset.id; renderAll(); break;
+    case 'friends': state.view = 'home'; state.dmId = null; renderAll(); break;
+    case 'friends-tab': state.friendsTab = el.dataset.tab; renderMain(); break;
+
+    case 'add-friend': {
+      const inp = $('#friendInput');
+      if(!inp) break;
+      const res = addFriendByName(inp.value);
+      toast(res.msg);
+      if(res.ok){ inp.value = ''; renderMain(); }
+      break;
+    }
+
+    case 'open-dm': {
+      closeModal();
+      const dm = getOrCreateDM(el.dataset.id);
+      state.view = 'home'; state.dmId = dm.id; renderAll(); break;
+    }
+
+    case 'call-user': {
+      const u = userById(el.dataset.id);
+      if(u) startCall(displayName(u)); break;
+    }
+
+    case 'call-current': {
+      if(state.view === 'home' && state.dmId){
+        const dm = db.dms.find(d => d.id === state.dmId);
+        const other = userById(dm.users.find(x => x !== me().id));
+        startCall(other ? displayName(other) : 'Звонок');
+      } else if(state.view === 'server'){
+        const srv = currentServer();
+        startCall(srv ? srv.name : 'Сервер');
+      }
+      break;
+    }
+
+    case 'toggle-members': $('#members').classList.toggle('hidden'); break;
+
+    case 'nitro': openNitroModal(); break;
+    case 'nitro-trial': activateTrial(); break;
+    case 'nitro-buy': closeModal(); toast('Оформление подписки недоступно в демо'); break;
+
+    case 'profile': openProfileModal(); break;
+    case 'save-profile': saveProfile(); break;
+    case 'pick-color': profileSelectedColor = el.dataset.color; updateColorSwatches(); break;
+    case 'avatar-clear':
+      profileSelectedAvatar = null;
+      const lbl = $('#avatarFileLabel');
+      if(lbl) lbl.textContent = 'Аватарка убрана';
+      const prev = $('#profPreview');
+      if(prev){
+        prev.style.backgroundImage = '';
+        prev.style.background = profileSelectedColor;
+        prev.textContent = initial($('#profName').value.trim() || me().username);
+      }
+      el.remove();
+      break;
+
+    case 'prof-presence':
+      profileSelectedPresence = el.dataset.presence;
+      document.querySelectorAll('[data-action="prof-presence"]').forEach(b => {
+        b.classList.toggle('active', b.dataset.presence === profileSelectedPresence);
+      });
+      break;
+
+    case 'presence': openPresenceMenu(); break;
+    case 'set-presence': {
+      const p = el.dataset.presence;
+      const u = me();
+      u.profile = u.profile || {};
+      u.profile.presence = p;
+      saveDB(); closeModal(); renderAll();
+      toast(`Статус: ${presenceLabel(p)}`);
+      break;
+    }
+
+    case 'boost': openBoostModal(); break;
+    case 'boost-confirm': boostServer(el.dataset.id); break;
+
+    case 'emoji-tab': renderEmojiTab(el.dataset.tab); break;
+    case 'emoji-pick': {
+      const inp = $('#msgInput');
+      inp.value += el.dataset.emoji;
+      inp.focus();
+      break;
+    }
+    case 'sticker-pick': sendSticker(el.dataset.emoji); break;
+
+    case 'gmail-confirm': gmailConfirm(); break;
+
+    case 'server-settings': openServerSettings(); break;
+    case 'create-channel': openCreateChannel(); break;
+    case 'manage-roles': openRoles(); break;
+    case 'assign-roles': openAssignRoles(el.dataset.user); break;
+    case 'save-user-roles': saveUserRoles(el.dataset.user); break;
+    case 'admin-panel': openAdminPanel(); break;
+    case 'admin-toggle-site-admin': adminToggleSiteAdmin(el.dataset.id); break;
+    case 'admin-grant-nitro': adminGrantNitro(el.dataset.id); break;
+    case 'admin-revoke-nitro': adminRevokeNitro(el.dataset.id); break;
+    case 'admin-ban': adminBan(el.dataset.id); break;
+    case 'admin-unban': adminUnban(el.dataset.id); break;
+    case 'view-profile': openPublicProfile(el.dataset.id); break;
+    case 'edit-own-profile': closeModal(); openProfileModal(); break;
+    case 'member-manage': openMemberManageModal(el.dataset.user); break;
+    case 'server-invite-add': addServerMember(el.dataset.id); break;
+    case 'server-mute': serverMuteMember(el.dataset.id); break;
+    case 'server-unmute': serverUnmuteMember(el.dataset.id); break;
+    case 'server-ban': serverBanMember(el.dataset.id); break;
+    case 'server-unban': serverUnbanMember(el.dataset.id); break;
+    case 'server-kick': serverKickMember(el.dataset.id); break;
+    case 'edit-role': openRoleEditor(el.dataset.id); break;
+    case 'delete-role': { const s=currentServer(); s.roles=s.roles.filter(r=>r.id!==el.dataset.id); saveDB(); openRoles(); break; }
+    case 'save-server-settings': { const s=currentServer(); s.name=$('#editServerName').value.trim()||s.name; const n=$('#newCategoryName').value.trim(); if(n)s.categories.push({id:uid(),name:n}); saveDB(); closeModal(); renderAll(); toast('Настройки сервера сохранены'); break; }
+    case 'save-channel': { const s=currentServer(),n=$('#newChannelName').value.trim(); if(!n)return toast('Введите название канала'); const c={id:uid(),name:n,type:$('#newChannelType').value,categoryId:$('#newChannelCategory').value||null}; s.channels.push(c); saveDB(); closeModal(); state.channelId=c.id; renderAll(); toast('Канал создан'); break; }
+    case 'save-role': { const s=currentServer(),n=$('#newRoleName').value.trim(); if(!n)return toast('Введите название роли'); s.roles.push({id:uid(),name:n,color:'#5865f2',permissions:{view:true,send:true},members:[]}); saveDB(); openRoles(); break; }
+    case 'save-role-perms': saveRolePermissions(el.dataset.id); break;
+    case 'create-server': openCreateServerModal(); break;
+    case 'confirm-create-server': createServer($('#serverNameInput').value); break;
+    case 'invite': openServerInvite(); break;
+    case 'logout': logout(); break;
+
+    case 'call-mute': toggleMute(); break;
+    case 'call-cam': toggleCam(); break;
+    case 'call-screen': toggleScreenShare(); break;
+    case 'call-end': endCall(); break;
+  }
+});
+
+window.addEventListener('resize',()=>{if(state.view==='server')renderMembers();});
+window.addEventListener('storage',e=>{if(e.key===DB_KEY&&session){loadDB();if(me())renderAll();}});
+
+document.querySelectorAll('.auth-tab').forEach(t => t.addEventListener('click', () => switchAuthTab(t.dataset.tab)));
+$('#authForm').addEventListener('submit', handleAuth);
+$('#resetDemo').addEventListener('click', resetDemo);
+$('#gmailBtn').addEventListener('click', openGmailModal);
+
+$('#sendBtn').innerHTML = ic('send', 18);
+$('#emojiBtn').innerHTML = ic('emoji', 20);
+$('#sendBtn').addEventListener('click', sendMessage);
+$('#emojiBtn').addEventListener('click', openEmojiPicker);
+$('#msgInput').addEventListener('keydown', e => {
+  if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); sendMessage(); }
+});
+
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape'){
+    if($('#emojiPickerRoot').innerHTML){ $('#emojiPickerRoot').innerHTML = ''; return; }
+    if(call) endCall();
+    else closeModal();
+  }
+});
+
+/* =========================================================
+   СТАРТ
+   ========================================================= */
+(function init(){
+  loadDB(); seed(); loadSession(); spawnVampuses();
+  if(session && userById(session.userId)) enterApp();
+  else { session = null; saveSession(); $('#authScreen').classList.remove('hidden'); }
+})();
+</script>
+</body>
+</html>
